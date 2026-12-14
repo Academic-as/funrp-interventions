@@ -1,0 +1,922 @@
+<meta charset="utf-8">
+<title>FunRP Вмешательства</title>
+<meta name="claude:search" content="Справочник администрации игрового сервера FLX | FunRP (SCP: Secret Laboratory, ролевая игра). Разделы: вмешательства, мини-ивенты с командами и clscript, оповещения C.A.S.S.I.E. с предпросмотром субтитров и копированием команд. Единая тёмная тема.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="icon" type="image/png" href="FunRP.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;600&display=swap">
+<style>
+:root {
+  --bg: #0b100d;
+  --canvas: #101612;
+  --surface: #151c17;
+  --surface-2: #1d261f;
+  --line: #29332c;
+  --line-strong: #39463d;
+  --fg: #edf3ef;
+  --muted: #9ba89f;
+  --accent: #63c78b;
+  --accent-strong: #63c78b;
+  --accent-fg: #07120b;
+  --accent-soft: #1b3827;
+  --ok: #75d69f;
+  --ok-soft: #1a3324;
+  --warn: #dcbf67;
+  --warn-soft: #372f1a;
+  --bad: #f08a82;
+  --bad-soft: #3a201e;
+  --code-bg: #090d0a;
+  --code-fg: #edf3ef;
+  --ph: #ffd18a;
+  --hud-bg: #090d0a;
+  --hud-fg: #edf3ef;
+  --sidebar: #090d0a;
+  --sidebar-fg: #eef4ef;
+  --sidebar-muted: #91a098;
+  --f-display: 'Onest', system-ui, sans-serif;
+  --f-body: 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--canvas);
+  color: var(--fg);
+  font-family: var(--f-body);
+  font-size: 16px;
+  line-height: 1.55;
+  margin: 0;
+  padding: 0 0 48px 236px;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+body::before {
+  content: "";
+  position: fixed;
+  left: 236px;
+  right: 0;
+  top: 0;
+  height: 180px;
+  background: radial-gradient(circle at 88% 0%, rgba(99,199,139,.10), transparent 250px);
+  pointer-events: none;
+}
+a { color: var(--accent); text-underline-offset: 2px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 42px; }
+
+/* ---------- left navigation ---------- */
+.top {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 20;
+  width: 236px;
+  background: var(--sidebar);
+  color: var(--sidebar-fg);
+  border-right: 1px solid rgba(255,255,255,.06);
+}
+.top .wrap { max-width: none; width: 100%; height: 100%; padding: 20px 14px; display: flex; flex-direction: column; }
+.bar { display: grid; grid-template-columns: minmax(0,1fr); gap: 0; align-items: center; }
+.brand { grid-column: 1; grid-row: 1; display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--sidebar-fg); min-width: 0; }
+.mark {
+  width: 38px; height: 38px; border-radius: 11px;
+  display: grid; place-items: center; flex: none; overflow: hidden;
+}
+.brand-logo { display: block; width: 100%; height: 100%; object-fit: contain; }
+.brand b { font-family: var(--f-display); font-weight: 700; font-size: 14px; display: block; line-height: 1.15; }
+.brand small { display: block; color: var(--sidebar-muted); font-size: 11.5px; line-height: 1.25; margin-top: 3px; }
+.search { grid-column: 1 / -1; grid-row: 2; position: relative; width: 100%; margin: 14px 0 18px; }
+.search svg { position: absolute; left: 11px; top: 50%; translate: 0 -50%; color: var(--sidebar-muted); pointer-events: none; }
+.search input {
+  width: 100%; height: 42px; border-radius: 10px; border: 1px solid rgba(255,255,255,.09); background: rgba(255,255,255,.055); color: var(--sidebar-fg);
+  padding: 0 34px 0 36px; font: inherit; font-size: 13px;
+}
+.search input::placeholder { color: var(--sidebar-muted); }
+.search input:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; background: rgba(255,255,255,.08); }
+.search kbd {
+  position: absolute; right: 9px; top: 50%; translate: 0 -50%; font-family: var(--f-mono); font-size: 10px; color: var(--sidebar-muted);
+  border: 1px solid rgba(255,255,255,.10); border-radius: 5px; padding: 1px 5px;
+}
+.tabs { display: flex; flex-direction: column; gap: 5px; overflow-y: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  flex: none; width: 100%; height: 44px; background: none; border: 0; border-radius: 9px; padding: 0 10px; color: var(--sidebar-muted); font-weight: 600; font-size: 13.5px;
+  display: flex; align-items: center; gap: 8px; white-space: nowrap; text-align: left;
+}
+.tab:hover { color: var(--sidebar-fg); background: rgba(255,255,255,.045); }
+.tab[aria-selected="true"] { color: var(--sidebar-fg); background: rgba(99,199,139,.13); box-shadow: inset 3px 0 var(--accent); }
+.tab .n {
+  margin-left: auto; font-family: var(--f-mono); font-size: 10.5px; color: var(--sidebar-muted); background: rgba(255,255,255,.07); border-radius: 6px; min-width: 25px; text-align: center; padding: 2px 5px;
+}
+.tab[aria-selected="true"] .n { background: var(--accent); color: #092016; }
+
+/* ---------- content ---------- */
+main { min-height: calc(100vh - 150px); padding: 44px 0 20px; position: relative; }
+.page-head { display: grid; gap: 9px; margin-bottom: 26px; padding: 0 2px; }
+h1.display { font-family: var(--f-display); font-weight: 700; font-size: clamp(36px, 5vw, 58px); line-height: 1; margin: 0; letter-spacing: -.045em; max-width: 760px; }
+.lede { color: var(--muted); margin: 0; max-width: 680px; font-size: 16px; }
+h2.sec { font-family: var(--f-display); font-weight: 700; font-size: 18px; margin: 42px 0 14px; display: flex; align-items: center; gap: 10px; }
+h2.sec .n { font-family: var(--f-mono); font-size: 11px; color: var(--muted); }
+h3 { margin: 0; font-size: 15.5px; font-weight: 700; line-height: 1.35; }
+p { margin: 0; }
+
+.chip {
+  display: inline-flex; align-items: center; min-height: 24px; padding: 3px 9px; border-radius: 7px; line-height: 1.2;
+  font-size: 11.5px; font-weight: 700; background: var(--surface-2); color: var(--muted); border: 1px solid var(--line);
+}
+.chip.mono { font-family: var(--f-mono); }
+.chip.warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.chip.bad { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.chip.ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+.chip.acc { background: var(--accent-soft); color: var(--accent-strong); border-color: transparent; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.toolbar { display: grid; gap: 10px; margin: 0 0 22px; padding: 13px; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb,var(--surface) 70%,var(--bg)); }
+.filter-head { display: flex; align-items: center; gap: 12px; }
+.filter-title { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.filter-options { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; min-width: 0; }
+.filters { display: contents; }
+.fbtn {
+  flex: none; min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); font-size: 12.5px;
+  display: inline-flex; align-items: center; gap: 7px; color: var(--muted);
+}
+.fbtn:hover { color: var(--fg); background: var(--surface-2); }
+.fbtn[aria-pressed="true"] { background: var(--accent-soft); border-color: color-mix(in srgb,var(--accent) 45%,var(--line)); color: var(--accent-strong); }
+.fbtn .c { font-family: var(--f-mono); font-size: 10.5px; opacity: .72; }
+.ghost { height: 36px; margin-left: auto; padding: 0 11px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); font-size: 12px; color: var(--muted); white-space: nowrap; }
+.ghost:hover { color: var(--fg); }
+
+.callout { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 4px 18px; }
+.callout ul { list-style: none; margin: 0; padding: 0; }
+.callout li { display: grid; grid-template-columns: 24px minmax(0,1fr); gap: 12px; padding: 13px 0; border-top: 1px solid var(--line); }
+.callout li:first-child { border-top: 0; }
+.callout li i {
+  font-style: normal; width: 24px; height: 24px; border-radius: 7px; background: var(--warn-soft); color: var(--warn);
+  display: grid; place-items: center; font-weight: 800; font-size: 12px;
+}
+.note { display: flex; gap: 12px; align-items: flex-start; border-left: 3px solid var(--warn); border-radius: 4px 10px 10px 4px; padding: 14px 16px; background: var(--warn-soft); color: var(--fg); margin-bottom: 20px; }
+.note svg { flex: none; color: var(--warn); margin-top: 2px; }
+.note.info { border-left-color: var(--accent); background: var(--accent-soft); }
+.note.info svg { color: var(--accent-strong); }
+
+.rules { margin-bottom: 22px; }
+.rules > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px; border-radius: 10px;
+  background: var(--surface); border: 1px solid var(--line); font-weight: 700;
+}
+.rules > summary::-webkit-details-marker { display: none; }
+.rules > summary .chev, .card > summary .chev { margin-left: auto; transition: rotate .15s; color: var(--muted); flex: none; }
+.rules[open] > summary .chev, .card[open] > summary .chev { rotate: 180deg; }
+.rules[open] > summary { border-radius: 10px 10px 0 0; border-bottom-color: transparent; }
+.rules .callout { border-radius: 0 0 10px 10px; }
+
+.grid { display: grid; gap: 12px; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: stretch; }
+.grid:has(> details.card) { align-items: start; }
+.grid.one { grid-template-columns: 1fr; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; min-width: 0; transition: border-color .15s, background .15s; }
+.card:hover { border-color: var(--line-strong); }
+.card[open] { border-color: color-mix(in srgb,var(--accent) 45%,var(--line)); }
+.grid > .card[open] { grid-column: 1 / -1; }
+.card > summary { list-style: none; cursor: pointer; padding: 16px 16px 14px; display: grid; gap: 10px; }
+.card > summary::-webkit-details-marker { display: none; }
+.card .head { display: flex; align-items: flex-start; gap: 10px; }
+.card .head h3 { flex: 1; min-width: 0; }
+.excerpt { color: var(--muted); font-size: 13.5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.card[open] .excerpt { display: none; }
+.card-cassie-action { padding: 0 16px 14px; border-top: 0; }
+.btn-cassie-inline { height: 34px; padding: 0 9px 0 11px; background: var(--accent-soft); border-color: transparent; color: var(--accent-strong); }
+.btn-cassie-inline:hover { background: color-mix(in srgb,var(--accent-soft) 75%,var(--accent)); }
+.btn-cassie-inline[aria-expanded="true"] { background: var(--accent); color: var(--accent-fg); }
+.btn-cassie-inline[aria-expanded="true"] .chip { background: rgba(255,255,255,.2); color: inherit; }
+.btn-cassie-inline .chip { min-height: 20px; min-width: 22px; justify-content: center; padding-inline: 5px; background: var(--surface); }
+.inline-cassie { margin-top: 4px; }
+.inline-cassie[hidden] { display: none; }
+.inline-cassie > .grid { margin-top: 2px; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.body { padding: 16px; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; gap: 14px; border-top: 1px solid var(--line); background: color-mix(in srgb,var(--surface) 96%,var(--bg)); border-radius: 0 0 12px 12px; }
+.body > .seg:first-child { grid-column: 1 / -1; }
+.body > .inline-cassie { grid-column: 1 / -1; }
+.seg-fold { min-width: 0; align-self: start; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); overflow: hidden; }
+.seg-fold > summary { min-height: 42px; padding: 9px 11px; display: flex; align-items: center; gap: 8px; cursor: pointer; list-style: none; font-size: 12px; font-weight: 800; }
+.seg-fold > summary::-webkit-details-marker { display: none; }
+.seg-fold > summary .chev { width: 15px; height: 15px; margin-left: auto; color: var(--muted); transition: rotate .15s; }
+.seg-fold[open] > summary { border-bottom: 1px solid var(--line); }
+.seg-fold[open] > summary .chev { rotate: 180deg; }
+.seg-fold-body { padding: 11px; }
+.seg-fold-body > .seg { gap: 7px; }
+.seg-fold-body > .seg > .lab { display: none; }
+.seg-fold .codeline code { font-size: 11px; padding-block: 7px; }
+.seg { display: grid; gap: 8px; min-width: 0; }
+.seg .lab { font-size: 10.5px; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); font-weight: 800; }
+.seg p, .seg li { overflow-wrap: anywhere; }
+.seg ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; }
+.seg ul li::marker { color: var(--accent); }
+.cmdnote { color: var(--muted); font-size: 13.5px; }
+.cl { display: grid; gap: 4px; min-width: 0; }
+
+.codeline { display: flex; align-items: flex-start; gap: 4px; background: var(--code-bg); color: var(--code-fg); border-radius: 8px; min-width: 0; border: 1px solid rgba(255,255,255,.055); }
+.codeline code { font-family: var(--f-mono); font-size: 12px; line-height: 1.55; padding: 9px 4px 9px 12px; flex: 1; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.codeline code .ph { color: var(--ph); font-weight: 700; }
+.copy { flex: none; margin: 4px 4px 0 0; height: 30px; padding: 0 8px; border-radius: 6px; border: 0; background: rgba(255,255,255,.06); color: #bac6be; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
+.copy:hover { background: rgba(255,255,255,.11); color: #fff; }
+.copy.done { color: #86dda9; }
+.copy .t { display: none; }
+.copy.done .t { display: inline; }
+
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.tile > .acts { margin-top: auto; }
+.tile .head { display: flex; gap: 10px; align-items: flex-start; }
+.tile .head h3 { flex: 1; min-width: 0; }
+.hud { background: var(--hud-bg); color: var(--hud-fg); border-radius: 8px; padding: 12px 14px; font-size: 13.5px; line-height: 1.55; border: 1px solid rgba(255,255,255,.055); overflow-wrap: anywhere; max-height: 260px; overflow: auto; }
+.hud-lab { font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 800; display: flex; justify-content: space-between; }
+.acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { height: 38px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 7px; }
+.btn:hover { background: var(--surface-2); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #092016; }
+.btn.primary:hover { background: #49b778; }
+.btn.primary.done { background: var(--ok); border-color: var(--ok); color: #fff; }
+.cmdbox[hidden] { display: none; }
+.when { color: var(--muted); font-size: 13.5px; }
+.when b { color: var(--fg); font-weight: 700; }
+
+.start-hero {
+  position: relative; display: grid; grid-template-columns: minmax(0,1fr) 190px; gap: 28px; align-items: stretch;
+  min-height: 250px; padding: 30px 32px; margin: 0 0 32px; overflow: hidden;
+  border: 1px solid var(--line); border-radius: 16px;
+  background: linear-gradient(120deg, #16271c 0%, #131c16 55%, #111712 100%);
+}
+.start-hero::after { content: ""; position: absolute; width: 360px; height: 360px; right: 80px; top: -190px; border-radius: 50%; background: rgba(99,199,139,.10); filter: blur(2px); pointer-events: none; }
+.start-hero-copy { position: relative; z-index: 1; align-self: center; }
+.start-kicker { display: flex; align-items: center; gap: 9px; color: #a7b9ac; font-family: var(--f-mono); font-size: 10px; font-weight: 500; letter-spacing: .12em; }
+.start-kicker-mark { display: grid; place-items: center; width: 28px; height: 28px; flex: none; }
+.start-kicker-logo { display: block; width: 100%; height: 100%; object-fit: contain; }
+.start-kicker i { color: var(--accent); font-style: normal; }
+.start-hero h1.display { margin: 18px 0 10px; font-size: clamp(36px,4.2vw,52px); letter-spacing: -.05em; }
+.start-hero-copy > p { max-width: 550px; color: #b7c4ba; font-size: 15px; }
+.start-meta { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; margin-top: 20px; }
+.start-edition { min-height: 36px; display: inline-flex; align-items: center; gap: 8px; padding: 0 11px; border: 1px solid rgba(99,199,139,.24); border-radius: 8px; background: rgba(99,199,139,.08); }
+.start-edition-dot { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px rgba(99,199,139,.55); }
+.start-edition-label { color: #9bab9f; font: 9px var(--f-mono); letter-spacing: .09em; }
+.start-edition b { color: var(--fg); font: 11px var(--f-mono); white-space: nowrap; }
+.start-source-link { min-height: 36px; display: inline-flex; align-items: center; gap: 9px; padding: 0 11px; border: 1px solid var(--line); border-radius: 8px; background: rgba(255,255,255,.025); color: #d3ded6; text-decoration: none; font-size: 11px; font-weight: 700; transition: background .15s,border-color .15s,color .15s; }
+.start-source-link:hover { border-color: color-mix(in srgb,var(--accent) 45%,var(--line)); background: var(--accent-soft); color: #fff; }
+.start-source-link b { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 5px; background: var(--accent-soft); color: var(--accent); font: 700 12px var(--f-mono); }
+.start-hero-art { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding-left: 24px; border-left: 1px solid rgba(255,255,255,.09); color: #9bab9f; text-align: center; }
+.start-hero-logo { display: block; width: 92px; height: 92px; object-fit: contain; filter: drop-shadow(0 8px 18px rgba(99,199,139,.14)); }
+.start-hero-art i { margin-top: 8px; color: #d7e2da; font: 700 11px/1.5 var(--f-mono); letter-spacing: .12em; }
+.start-hero-art b { margin-top: 14px; color: var(--accent); font: 10px var(--f-mono); letter-spacing: .12em; }
+.section-title { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin: 0 2px 14px; }
+.section-title .sec { margin: 3px 0 0; font-size: 21px; }
+.section-kicker { color: var(--muted); font: 700 10px var(--f-mono); letter-spacing: .12em; }
+.section-count { color: var(--muted); font: 10px var(--f-mono); letter-spacing: .08em; }
+.tiles { display: grid; gap: 12px; grid-template-columns: repeat(3,minmax(0,1fr)); margin: 0 0 30px; }
+.navtile { min-height: 158px; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: grid; align-content: start; gap: 10px; }
+.navtile:hover { border-color: var(--accent); background: var(--accent-soft); }
+.start-link-top { display: flex; justify-content: space-between; align-items: center; }
+.start-link-index { color: var(--muted); font: 11px var(--f-mono); }
+.start-link-top .chip { min-width: 28px; justify-content: center; }
+.navtile.start-link > b { display: block; margin-top: 4px; color: var(--fg); font-size: 18px; }
+.navtile > .start-link-desc { color: var(--muted); font-size: 12.5px; line-height: 1.4; }
+.start-link-action { align-self: end; display: flex; align-items: center; gap: 6px; margin-top: 6px; color: var(--accent); font-size: 11px; font-weight: 700; }
+.start-link-action b { font-size: 14px; }
+.resource-heading { margin-top: 30px; }
+.resource-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin-bottom: 30px; }
+.resource-card {
+  position: relative; display: grid; grid-template-columns: 42px minmax(0,1fr) 24px; align-items: center; gap: 13px;
+  min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: 12px;
+  background: linear-gradient(140deg,color-mix(in srgb,var(--accent-soft) 26%,var(--surface)),var(--surface) 60%);
+  color: var(--fg); text-decoration: none; transition: border-color .15s,background .15s,transform .15s;
+}
+.resource-card:hover { border-color: color-mix(in srgb,var(--accent) 55%,var(--line)); background: linear-gradient(140deg,color-mix(in srgb,var(--accent-soft) 48%,var(--surface)),var(--surface) 72%); transform: translateY(-1px); }
+.resource-icon { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid rgba(99,199,139,.2); border-radius: 10px; background: var(--accent-soft); color: var(--accent); font: 700 11px var(--f-mono); }
+.resource-copy { display: grid; gap: 4px; min-width: 0; }
+.resource-copy strong { font-size: 14px; }
+.resource-copy span { color: var(--muted); font-size: 12px; line-height: 1.4; }
+.resource-arrow { color: var(--accent); font: 700 17px var(--f-mono); text-align: right; }
+.cassie-generator { margin: 0 0 18px; border-color: color-mix(in srgb,var(--accent) 36%,var(--line)); background: linear-gradient(110deg,color-mix(in srgb,var(--accent-soft) 40%,var(--surface)),var(--surface) 68%); }
+.cassie-generator .resource-icon { width: 46px; height: 46px; font-size: 8px; letter-spacing: -.06em; white-space: nowrap; }
+.cassie-generator .resource-copy strong { font-size: 15px; }
+.cassie-generator .resource-copy span { font-size: 13px; }
+.start-knowledge-title { margin-top: 30px; }
+.info .tile { min-height: 100%; }
+.notice.notice-warn { border-left-color: var(--warn); background: color-mix(in srgb,var(--warn-soft) 55%,var(--surface)); }
+.notice.notice-warn > svg { background: var(--warn-soft); color: var(--warn); }
+.iv-section { margin-top: 34px; }
+.iv-section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 2px 13px; }
+.iv-section-title { display: flex; align-items: center; gap: 11px; }
+.iv-section-title > span { color: var(--accent); font: 11px var(--f-mono); }
+.iv-section-title h2 { margin: 0; font-size: 19px; font-weight: 700; }
+.iv-section-count { padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; color: var(--muted); font: 10px var(--f-mono); }
+.iv-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,300px),1fr)); gap: 12px; }
+.iv-card { position: relative; border-top: 2px solid color-mix(in srgb,var(--accent) 50%,var(--line)); padding: 17px; gap: 12px; background: linear-gradient(155deg,color-mix(in srgb,var(--accent-soft) 24%,var(--surface)),var(--surface) 46%); }
+.iv-card .head h3 { font-size: 16px; }
+.iv-card > p { color: var(--muted); font-size: 13.5px; }
+.iv-card .seg { margin-top: 2px; }
+.catalog-hero {
+  position: relative; display: grid; grid-template-columns: minmax(0,1fr) 150px; align-items: center; gap: 24px;
+  min-height: 190px; margin: 0 0 22px; padding: 26px 28px; overflow: hidden;
+  border: 1px solid var(--line); border-radius: 16px;
+  background: linear-gradient(115deg,#18251c 0%,#131b16 58%,#111712 100%);
+}
+.catalog-hero::after { content: ""; position: absolute; width: 280px; height: 280px; right: 60px; top: -190px; border-radius: 50%; background: rgba(99,199,139,.10); pointer-events: none; }
+.catalog-hero-copy { position: relative; z-index: 1; }
+.catalog-kicker { display: flex; align-items: center; gap: 8px; color: #a7b9ac; font: 10px var(--f-mono); letter-spacing: .12em; }
+.catalog-kicker i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px rgba(99,199,139,.65); }
+.catalog-hero h1.display { margin: 15px 0 9px; font-size: clamp(36px,4.2vw,50px); }
+.catalog-hero .lede { max-width: 650px; font-size: 14px; }
+.catalog-score { position: relative; z-index: 1; display: grid; justify-items: center; gap: 2px; padding: 10px 0 10px 18px; border-left: 1px solid rgba(255,255,255,.09); text-align: center; }
+.catalog-score strong { color: var(--accent); font: 700 42px/1 var(--f-mono); letter-spacing: -.08em; }
+.catalog-score > span { color: #d7e2da; font-size: 10px; font-weight: 800; letter-spacing: .1em; }
+.catalog-score i { width: 32px; height: 1px; margin: 8px 0 5px; background: var(--line-strong); }
+.catalog-score small { color: var(--muted); font: 9px var(--f-mono); letter-spacing: .08em; }
+.catalog-rules { margin-bottom: 20px; }
+.catalog-filters { margin-bottom: 26px; padding: 12px; }
+.catalog-filters .filter-head { min-height: 24px; }
+.catalog-filters .filter-title { color: #a9b5ad; font-size: 10px; }
+.catalog-filters .filter-options { gap: 6px; }
+.catalog-filters .fbtn { min-height: 33px; border-radius: 7px; font-size: 11.5px; }
+.catalog-section { margin: 0 0 30px; }
+.catalog-section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 2px 12px; }
+.catalog-section-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.catalog-section-index { color: var(--accent); font: 10px var(--f-mono); }
+.catalog-section-title h2 { margin: 0; font-size: 17px; line-height: 1.35; }
+.catalog-section-meta { display: flex; align-items: center; gap: 8px; flex: none; }
+.catalog-section-count { padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; color: var(--muted); font: 10px var(--f-mono); white-space: nowrap; }
+.catalog-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,340px),1fr)); gap: 12px; }
+.event-card { position: relative; overflow: hidden; background: linear-gradient(145deg,color-mix(in srgb,var(--accent-soft) 16%,var(--surface)),var(--surface) 44%); }
+.event-card::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 2px; background: color-mix(in srgb,var(--accent) 45%,transparent); pointer-events: none; }
+.event-card[open]::before { background: var(--accent); }
+.event-card > summary { padding: 17px 18px 15px; }
+.event-card .head h3 { font-size: 15px; }
+.event-card .chips { gap: 5px; }
+.event-card .excerpt { max-width: 720px; }
+.event-card .body { padding: 16px; }
+.cassie-section { margin-bottom: 26px; }
+.cassie-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,360px),1fr)); gap: 12px; }
+.cassie-card { border-top: 2px solid color-mix(in srgb,var(--accent) 45%,var(--line)); padding: 16px; gap: 11px; background: linear-gradient(150deg,color-mix(in srgb,var(--accent-soft) 22%,var(--surface)),var(--surface) 48%); }
+.cassie-card .head h3 { font-size: 15px; }
+.cassie-card .hud { min-height: 72px; }
+.cassie-card .acts { margin-top: 1px; }
+.cassie-card .acts .btn { min-height: 35px; height: auto; font-size: 12px; }
+.cassie-card .codeline { margin-top: 9px; }
+.catalog-note { margin: 0 0 12px; }
+.info { display: grid; gap: 12px; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: start; }
+.info .tile p + p { margin-top: 4px; }
+.info ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+.info ul li::marker { color: var(--accent); }
+.notice {
+  display: grid;
+  grid-template-columns: 30px minmax(0,1fr);
+  align-items: start;
+  gap: 12px;
+  margin: 0 0 14px;
+  padding: 13px 15px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: 9px;
+  background: color-mix(in srgb,var(--accent-soft) 55%,var(--surface));
+  color: var(--fg);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+.notice > svg {
+  width: 28px;
+  height: 28px;
+  padding: 6px;
+  border-radius: 7px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+.notice p + p { margin-top: 6px; }
+
+.group-h { display: flex; align-items: baseline; gap: 9px; margin: 32px 0 12px; flex-wrap: wrap; }
+.group-h:first-child { margin-top: 0; }
+.group-h h2 { font-family: var(--f-display); font-weight: 700; font-size: 17px; margin: 0; }
+.group-h .n { font-family: var(--f-mono); font-size: 11px; color: var(--muted); }
+.empty { text-align: center; color: var(--muted); padding: 70px 0; }
+.err { background: var(--bad-soft); color: var(--bad); border-radius: 10px; padding: 14px 16px; }
+footer { margin-top: 56px; padding: 18px 2px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5px; display: flex; justify-content: space-between; gap: 20px; }
+
+@media (max-width: 980px) {
+  body { padding-left: 200px; }
+  body::before { left: 200px; }
+  .top { width: 200px; }
+  .top .wrap { padding-inline: 10px; }
+  .wrap { padding-inline: 28px; }
+  .tiles { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .info { grid-template-columns: 1fr; }
+  .grid { grid-template-columns: 1fr; }
+  .body { grid-template-columns: 1fr; padding: 14px; gap: 12px; }
+  .body > .seg:first-child, .body > .inline-cassie { grid-column: auto; }
+  .inline-cassie > .grid { grid-template-columns: 1fr; }
+  .iv-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,300px),1fr)); }
+  .catalog-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,320px),1fr)); }
+  .cassie-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,340px),1fr)); }
+}
+@media (max-width: 680px) {
+  body { padding: 0; }
+  body::before { display: none; }
+  .top { position: sticky; width: 100%; height: auto; inset: 0 0 auto; border-right: 0; border-bottom: 1px solid rgba(255,255,255,.08); }
+  .top .wrap { height: auto; padding: 10px 12px 8px; display: block; }
+  .bar { grid-template-columns: minmax(0,1fr); }
+  .brand small { display: none; }
+  .search { margin: 10px 0 8px; }
+  .search kbd { display: none; }
+  .tabs { flex-direction: row; overflow-x: auto; overflow-y: hidden; }
+  .tab { width: auto; height: 38px; padding-inline: 10px; }
+  .tab[aria-selected="true"] { box-shadow: inset 0 -2px var(--accent); }
+  .tab .n { margin-left: 2px; }
+  .wrap { max-width: none; padding-inline: 16px; }
+  main { padding-top: 28px; }
+  h1.display { font-size: 38px; }
+  .lede { font-size: 15px; }
+  .tiles { grid-template-columns: 1fr 1fr; }
+  .navtile { min-height: 100px; }
+  .start-hero { grid-template-columns: 1fr; min-height: 0; padding: 23px 20px; }
+  .start-hero-art { display: none; }
+  .start-hero h1.display { font-size: clamp(34px,10vw,44px); }
+  .start-meta { gap: 10px; }
+  .resource-grid { grid-template-columns: 1fr; gap: 9px; }
+  .resource-card { padding: 13px; }
+  .cassie-generator { margin-bottom: 14px; }
+  .iv-section { margin-top: 28px; }
+  .catalog-hero { grid-template-columns: minmax(0,1fr) 86px; gap: 8px; min-height: 0; padding: 21px 16px; }
+  .catalog-hero h1.display { margin: 12px 0 8px; font-size: clamp(28px,7.5vw,36px); }
+  .catalog-hero .lede { font-size: 13px; }
+  .catalog-score { padding-left: 10px; }
+  .catalog-score strong { font-size: 31px; }
+  .catalog-score > span { font-size: 8px; }
+  .catalog-score small { font-size: 8px; }
+  .catalog-section { margin-bottom: 24px; }
+  .catalog-section-head { align-items: flex-start; }
+  .catalog-section-title { align-items: flex-start; gap: 8px; }
+  .catalog-section-title h2 { font-size: 15px; }
+  .catalog-section-meta { flex-direction: column; align-items: flex-end; gap: 5px; }
+  .catalog-section-meta .chip { font-size: 9px; }
+  .event-card > summary { padding: 15px 14px; }
+  .cassie-card { padding: 14px; }
+  .toolbar { gap: 9px; padding: 10px; }
+  .filter-head { min-height: 34px; }
+  .filters { gap: 6px; }
+  .fbtn { min-height: 34px; padding-inline: 9px; font-size: 12px; }
+  .ghost { display: inline-flex; align-items: center; padding-inline: 9px; font-size: 11px; }
+  footer { display: grid; }
+}
+@media (max-width: 420px) {
+  .tiles { grid-template-columns: 1fr; }
+  .navtile { min-height: 92px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="top">
+  <div class="wrap">
+    <div class="bar">
+      <a class="brand" href="#start" aria-label="FLX FunRP, на главную">
+        <span class="mark"><img class="brand-logo" src="FunRP.png" alt=""></span>
+        <span><b>FunRP</b><small>Вмешательства</small></span>
+      </a>
+      <label class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Поиск по ивентам, командам, C.A.S.S.I.E." autocomplete="off" aria-label="Поиск по документу">
+        <kbd aria-hidden="true">/</kbd>
+      </label>
+    </div>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="Разделы"></nav>
+  </div>
+</div>
+
+<div class="wrap">
+  <main id="main" aria-live="polite"><p class="empty">Загружаю документ…</p></main>
+  <footer>
+    <span>Документ составлен для администрации FLX FunRP. Соблюдайте правила сервера и ивент-этикет.</span>
+    <span id="edition"></span>
+  </footer>
+</div>
+
+<script type="application/json" id="app-data">{"meta":{"edition":"14.12.2026"},"start":{"notes":["Если ситуация не описана в справочнике, уточните порядок действий у главы сервера до принятия решения.","Перед важным решением сделайте паузу и не действуйте сгоряча.","Оцените возможные последствия и выберите наиболее безопасный вариант.","Ошибки случаются. Признайте их, разберите причины и сделайте выводы."],"mods":["Младший модератор пока не проводит игровые вмешательства. Наберитесь опыта, а после повышения до модератора сможете предлагать игрокам необычные и интересные сценарии.","Команду «**jail**» можно использовать в шести вариантах: первые четыре перемещают вас в башню, пятый — в комнату для жалоб, а шестой превращает вас в **SCP-079**. Чтобы вывести игрока из RP или предупредить его о нарушении, используйте «**broadcast**»."],"cassie":["**C.A.S.S.I.E.** сообщает о ключевых событиях раунда: нарушениях условий содержания **SCP**, прибытии Повстанцев Хаоса и других важных ситуациях.","Перед отправкой оповещения ознакомьтесь с разделом «**Примечания**» в исходном документе."],"hbc":["**Используйте HBC, чтобы:**","\u003e * Если игрок пережил пугающее событие, опишите возможные последствия — например, тревогу или дезориентацию.","\u003e * Если раунд затягивается, подготовьте через HBC RP-подводку к последствиям вируса 008, затем примените infect.","\u003e * Используйте HBC и в других RP-ситуациях, если сообщение уместно и не мешает игре."],"mini":["**Мини-вмешательства — это короткие сценарии, которые помогают развивать RP в текущем раунде.**","**Доступ к части мини-вмешательств зависит от вашей роли: модератору доступны не все варианты.**"]},"iv":{"tech":[{"name":"Эвакуация","tag":"","desc":"Организуйте RP-эвакуацию дружественного SCP-049 или SCP-939 с помощью вертолёта МОГ либо транспорта Повстанцев Хаоса.","rules":"","cmds":[],"steps":[]},{"name":"Внеплановое окончание раунда","tag":"","desc":"Завершайте раунд досрочно только в исключительных случаях — например, если SCP намеренно затягивает игру или этого требует ситуация.","rules":"","cmds":["endround mtf/ci/scp/draw"],"steps":[]},{"name":"Замена объекта","tag":"","desc":"Замените объект, если игрок вышел или получил блокировку. Для замены используйте специальную команду; SCP-3114 выбирать нельзя.","rules":"","cmds":["сг ID 3114"],"steps":[]},{"name":"Остановка сердца","tag":"","desc":"Крайняя мера против намеренного затягивания раунда: персонажу будет выдан эффект остановки сердца.","rules":"","cmds":["hbc ID Вас резко пронзает боль..."],"steps":["В RA выдайте игроку эффект Cardiac Arrest."]}],"mini":[{"name":"Своё вмешательство","tag":"","desc":"Предлагайте необычные RP-ситуации, которые органично вписываются в текущий раунд.","rules":"Идея не должна мешать игрокам, давать кому-либо преимущество или заметно менять ход раунда. Участники должны сохранять возможность спокойно продолжать RP.","cmds":[],"steps":[]},{"name":"Система Безопасности","tag":"КД 2","desc":"SCP-079 нарушил условия содержания, но не сумел самостоятельно устранить последствия. В сюжете отыграйте, как Система Безопасности Комплекса реагирует на нарушение.","rules":"","cmds":["Ivl ID 3","setname ID Система Безопасности Комплекса"],"steps":[]},{"name":"Друг человека","tag":"","desc":"Фонд профинансировал служебную собаку, чтобы поддержать моральный дух персонала.","rules":"","cmds":["clscript id Scp939; Сторожевой пёс; Кличка; 1;;;5","size ID 1 0.55 1"],"steps":[]},{"name":"Инженер зоны 02","tag":"","desc":"В зону 02 прибыл технический специалист: он поможет восстановить генераторы и вернуть им работоспособность.","rules":"","cmds":["clscript ID Scientist; Инженер зоны 02;;110; Keycard Containment Engineer, Coin, Radio, ArmorLight, 3457, Painkillers,;;55"],"steps":[]}]},"events":{"rules":["Заместители главы сервера могут проводить собственные мини-ивенты без отдельного согласования.","Между мини-ивентами выдерживайте паузу минимум в два раунда.","Проводите не более одного мини-ивента за раунд.","Во время мини-ивента в овервотче должен находиться хотя бы один администратор или модератор. Если на сервере присутствуют три и более сотрудника администрации, отдельный наблюдатель не обязателен.","Перед запуском раунда остановите таймер в лобби и переведите участников в режим наблюдателя. Объявите название и описание мини-ивента, а также особые правила и изменения, которые будут действовать в раунде, если в карточке не указано иное. После подготовки запускайте раунд.","Назначайте на ключевые роли только надёжных, проверенных игроков. Игроков, склонных нарушать правила, на такие роли не ставьте.","Чтобы выбранные игроки случайно не появились в раунде, переведите их в овервотч или Tutorial.","Проводите мини-ивенты только из этого списка. Ивентолог может предложить собственный сценарий после согласования с заместителем по ивентологии.","После одобрения собственного сценария Ивентолог может проводить его до двух раз в неделю.","Ивентологам разрешено заменять обычное оружие на кастомное.","Проводящему нельзя играть роль участника в мини-ивентах, в которых участвуют обычные игроки (например, ГОК, ШПХ и т. п.). Исключение — сценарии, требующие постоянной работы с админ-консолью (например, «Платный телепорт»): в них проводящий может взять на себя игровую роль.","Проводящий может вводить дополнительные локальные правила и должен объяснить их участникам до начала ивента. Если такие правила мешают игре или портят раунд и на проводящего поступает жалоба, он может получить наказание.","Предложения по новым мини-ивентам направляйте заместителю по ивентологии FunRP."],"groups":[{"name":"Простые в реализации","admin":false,"note":"","items":[{"kind":"event","name":"Шпион Повстанцев Хаоса","tag":"4","flag":"Временно не проводить","note":"","segs":[{"label":"Сюжет","kind":"text","text":"В зону 02 был выслан Шпион Повстанцев ХАОСА, где тот спровоцировал нарушение условия содержания SCP-объектов. цель Шпиона Повстанцев ХАОСА — собрать данные и карманные SCP-объекты, а затем эвакуироваться или дождаться отряда поддержки."},{"label":"Реализация","kind":"text","text":"**Взять максимум 2-х** игроков (желательно выбирать надежных и проверенных игроков), а также объяснить Сюжет Мини-ивента. ШПХ могут раскрывать свою личность ПХ и могут запросить снять одежду Телепортировать игрока только в пределах Лайт-Зоны. И помните до момента пока вас не раскрыли ВЫ ПЕРСОНАЛ ФОНДА И НА ВАС РАБОТАЮТ ТЕ ЖЕ ПРАВИЛА!"},{"label":"clscript","kind":"script","cmds":["clscript ID ChaosConscript;;;100;GunCom18,ArmorLight,Radio,Medkit,KeycardScientist,KeycardChaosInsurgency,;Nato9:60,;63 capp ID Scientist"]}]},{"kind":"event","name":"Непроглядная тьма","tag":"2","flag":"","note":"","segs":[{"label":"Сюжет","kind":"text","text":"В зоне 02 происходит неожиданная поломка основного генератора, что приводит к полному отключению света и окутывает все помещения темнотой. Единственные резервные генераторы обеспечивают работу дверей и лифтов. В это же время, в зону-02 прибывают Инженеры с целью восстановить основной генератор. В то время как инженеры занимаются починкой, персонал вынужден полагаться на свет фонариков и керосиновых ламп."},{"label":"Реализация","kind":"text","text":"Переспавнить SCP-079 и SCP-173 за другую роль; В начале раунда у вас есть 5 минут чтобы подготовить 3 людей как Инженеров (задача инженеров перезагрузить 3 генератора); Выдать всем фонарики/лампы; На капитана брать Админа/Доверенного игрока."},{"label":"Команды","kind":"cmd","items":[{"text":"Чтобы выключить/включить свет везде можно найти тут - [RA:FLX](https://docs.google.com/document/d/1XCMjdqirDO25y-9ULL7Ed-IRu9SdM2AUu-4v6dqagLU/edit#heading=h.5jcl8ktdv29r)"},{"code":"tesla","note":"для деактивации и активации тесла ворот"}]},{"label":"clscript","kind":"script","cmds":["clscript ID NtfCaptain;Командир Ро-9 “Техподдержка”;;130;KeycardMTFCaptain,GunE11SR,3113,ArmorHeavy,Adrenaline,Medkit,3455,20,;Nato556:200,;5","clscript ID NtfSergeant;Сержант Ро-9 “Техподдержка”;;115;KeycardMTFOperative,GunCrossvec,Radio,Medkit,ArmorCombat,20,Adrenaline,3453,;Nato9:170,;5"]}]}]},{"name":"Мини-Ивенты с SCP-объектами/Аномалиями","admin":false,"note":"","items":[{"kind":"event","name":"Маленькая особь SCP-939","tag":"3","flag":"","note":"","segs":[{"label":"Сюжет","kind":"text","text":"В зоне 02 находится особь SCP-939-89 и ее детеныш SCP-939-89-1. Однако, под воздействием загадочной аномалии, происходит удивительное явление - особь SCP-939-89 исчезает, а ее детеныш SCP-939-89-1 остается один. Какое же приключение ждёт детёныша...?"},{"label":"Реализация","kind":"text","text":"Игрок, который заспавнился за SCP-939, нужно будет уменьшить модель и здоровье; Необходимо объяснить Сюжет Мини-ивента и правила, что маленькая особь должна быть не агрессивной, доброй, не кусать и всех бояться; Интересно кто найдет подход к детенышу первый?"},{"label":"Команды","kind":"cmd","items":[{"code":"scale ID 0.65","note":"Изменяет рост модели"}]},{"label":"clscript","kind":"script","cmds":["clscript ID Scp939;Детёныш;SCP-939-89-1;1000;;;23"]}]},{"kind":"event","name":"Божественная Лотерея","tag":"3","flag":"","note":"","segs":[{"label":"Сюжет","kind":"text","text":"Кажется, что один из эксцентричных скульпторов реальности уже некоторое время проводит свои дни в забытом уголке Зоны 02. Никто не заходит к нему, и ему не с кем было поделиться своими мыслями. Даже если он пытался начать разговор, все уходили, словно отбрасывая его идеи. Этот безумный скульптор был почти игнорирован, и это глубоко его огорчало. Он решил разнообразить свою жизнь и в некоторой степени отомстить Фонду, который забыл о нем. Это стало причиной Нарушений Условий Содержаний и странных событий, развернувшихся во время этого хаоса, от его рук..."},{"label":"Реализация","kind":"text","text":"Каждые 2-3 минуты крутится колесо-рандомайзер с заранее подготовленными событиями - с помощью колеса фортуны ( можно использовать различные сайты для упрощения процесса); Говорить им о статусе колеса только во время прокрутки и окончания -“Колесо начинает крутится, выпадает число (любое число из списка); Крутить колесо у себя; Выдавать им эффект; Ивент-Мастер исполняет эти события заранее предупреждая о них по интеркому с зловещим голосом Эффекты: Бессмертие игроков на 10 секунд Случайный временный статус эффект для всех на 10 секунд У всех появляется случайный предмет Появляется орда зомби (Из наблюдателей в камере 049) Появляется копия SСР Блокируются все двери (На 20 секунд)"},{"label":"Команды","kind":"cmd","items":[{"code":"setname ID Безумный Скульптор.","note":""}]}]},{"kind":"event","name":"Таинственный Торговец","tag":"1","flag":"","note":"","segs":[{"label":"Сюжет","kind":"text","text":"В зоне 02, неизвестно каким образом появился Таинственный Торговец, который телепортируеться между игроками и продает предметы за плату, которая может быть максимальной не выгодной для игрока... **P.S.-**НЕ стоит просто так выдавать имбовые предметы: рейлган и дубинку, админские возможности по типу ноуклип и год мод, не быть назойливым и только торговаться."},{"label":"Реализация","kind":"text","text":"Телепортируется к игрокам если они очень далеко и начинает с ними торговать."},{"label":"clscript","kind":"script","cmds":["clscript ID Tutorial;Кто же он?;Таинственный Торговец;100;;;5"]}]},{"kind":"event","name":"Платный Телепорт","tag":"2","flag":"","note":"","segs":[{"label":"Сюжет","kind":"text","text":"Во время массового нарушения особых условий содержания, в комплексе появился загадочный незнакомец, чье происхождение и намерения вызывают серьезные вопросы у персонала. Он предлагает услуги телепорта за незначительную плату, что может показаться искусственно дешевым и подозрительным. Некоторые из сотрудников, испугавшись за свою безопасность, отказываются связываться с ним, тогда как другие, столкнувшись с проблемой эвакуации, решают рискнуть и воспользоваться его услугами. В любом случае, персонал должен быть особенно бдительным и осторожным!"},{"label":"Реализация","kind":"text","text":"Проводящий ставит себе имя \"Господин Телепорт\". Появляется он за Туториал с бессмертием (Чтобы его не убили) и появляеться лайт зоне. Любой человек который попал в поле зрения \"Господина Телепорта\" может стать жертвой телепортации, но Если игрок отказывается платить за телепорт или отказывается от него, то Господин Телепорт может принудительно переместить его в любое место по своему усмотрению."},{"label":"Правила","kind":"text","text":"Д-класс и Научных сотрудников, МОГ, ПХ запрещено телепортироваться дальше ворот и даже за ворота. Если человек убежал от Телепорта, но его ник было четко видно, то господин телепорт телепортирует в рандомное место на свое усмотрение. SCP обязаны игнорировать господина телепорта даже SCP-049 и SCP-3114. Господин Телепорт обязан ходить пешком. Карты доступа он должен выторговывать у клиентов иначе останется в одной зоне."},{"label":"clscript","kind":"script","cmds":["clscript ID Tutorial;Кто же он?;Господин Телепорт;100;;;63"]}]},{"kind":"event","name":"Олд Скул","tag":"3","flag":"","note":"","segs":[{"label":"Сюжет","kind":"text","text":"в комплексе появляются 2 особи SCP-939-89 и SCP-939-53. Условия проведения: игроков на сервере должно быть 15+"},{"label":"Реализация","kind":"text","text":"взять 2 игрока из SCP объектов и предложить им отыграть за 939, или заспавнить ещё одну 939 с учётом то что в раунде уже была 939 (выдать им обоим цл скрипты и объяснить суть мини ивента)"},{"label":"Женская особь","kind":"script","cmds":["clscript ID Scp939;\u003ccolor=#FF0090\u003eЖенская особь из вида SCP-939 под кодовым именем \"\u003c/color\u003e\u003csize=21\u003e\u003ccolor=#00B7EB\u003eШепчущая Эхо\u003c/color\u003e\u003c/size\u003e\u003ccolor=#FF0090\u003e\"\u003c/color\u003en\u003ccolor=#C50000\u003eSCP-939-89 \"Шепчущая Эхо\"\u003c/color\u003e;;1600;;;4"],"note":"**scale id 1.16 - игрок не сможет сам выйти из камеры (дверь в камере 939 отличается от обычных дверей - так что нужно сначала выйти и потом выдавать)**"},{"label":"Мужская особь","kind":"script","cmds":["clscript ID Scp939;\u003ccolor=#EE7600\u003eМужская особь вида SCP-939 под кодовым именем \"\u003c/color\u003e\u003csize=21\u003e\u003ccolor=#228B22\u003eОхотник Тишины\u003c/color\u003e\u003c/size\u003e\u003ccolor=#EE7600\u003e\"\u003c/color\u003en\u003ccolor=#C50000\u003eSCP-939-53 \"Охотник Тишины\"\u003c/color\u003e;;1450;;;4"],"note":"**scale id 1.12**"}]},{"kind":"event","name":"Маленькая Ведьма SCP-239","tag":"","flag":"Новинка!","note":"","segs":[{"label":"Сюжет","kind":"text","text":"Во время массового НУС в Зоне 02 проснулась SCP-239, маленькая девочка, изменяющая реальность. Она считает себя ведьмой и колдует по книге заклинаний. Сможет ли персонал подружиться с ней и эвакуировать?"},{"label":"Реализация","kind":"text","text":"• Выбрать 1 проверенного игрока (или играть самому), выдать clscript и годмод, уменьшить модель, дать книгу, заспавнить в лайт-зоне. • Игрок произносит заклинание (Можно просто сразу сказать), Проводящий выполняет эффект. • Не раньше чем через 5–10 минут после начала раунда заспавнить спецотряд: МОГ Эпсилон-11 «Колыбельная» (3 бойца по 200 HP). Их задача: найти и эвакуировать SCP-239 без применения силы."},{"label":"Правила","kind":"text","text":"• Девочка добрая, но пугливая: боится толпы (от 6 человек). • Убивать можно только обидчика (нанес урон или оскорбил) или того, кто не убрал оружие после 3 просьб. • Можно «наколдовать» показанный предмет, кроме оружия. • SCP она боится и убегает, а SCP обязаны её игнорировать. • Конец мини-ивента: SCP-239 эвакуировали."},{"label":"Команды","kind":"cmd","items":[{"code":"size ID 1 0.7 1","note":""},{"code":"rpi give ID keycardjanitor 2 80 2 10 \u003csize=30\u003e\u003cb\u003e\u003ccolor=#FF96DE\u003eМоя первая книга заклинаний\u003c/color\u003e\u003c/b\u003e\u003c/size\u003e\\n\u003csize=24\u003e\u003ccolor=#FAFF86\u003eКолдуйте, пока держите книгу!\u003c/color\u003e\u003c/size\u003e","note":""},{"code":"kill ID Жертва будто уснула и не проснулась. Следов борьбы не обнаружено.","note":""}]},{"label":"clscript SCP-239","kind":"script","cmds":["clscript id Tutorial;\u003ccolor=#FF96DE\u003eПеред вами маленькая девочка с большой книгой\u003c/color\u003e\\n\u003ccolor=#DC143C\u003eSCP-239 \\\"Маленькая Ведьма\\\"\u003c/color\u003e;;100;;Nato9:0,Nato556:0,Nato762:0,Ammo12Gauge:0,Ammo44Cal:0;4"]},{"label":"clscript отряда «Колыбельная»","kind":"script","cmds":["clscript ID NtfCaptain;\u003ccolor=#FF96DE\u003eКапитан МОГ Эпсилон-11 «Колыбельная»\u003c/color\u003e;;200;KeycardMTFCaptain,GunE11SR,ArmorHeavy,Medkit,Adrenaline,Radio,Flashlight,;Nato556:200,;5","clscript ID NtfSergeant;\u003ccolor=#FF96DE\u003eСержант МОГ Эпсилон-11 «Колыбельная»\u003c/color\u003e;;200;KeycardMTFOperative,GunE11SR,ArmorCombat,Medkit,Medkit,Radio,GrenadeFlash,;Nato556:120,;5","clscript ID NtfSpecialist;\u003ccolor=#FF96DE\u003eПереговорщик МОГ Эпсилон-11 «Колыбельная»\u003c/color\u003e;;200;KeycardMTFOperative,GunCrossvec,ArmorCombat,Medkit,Painkillers,Radio,Flashlight,;Nato9:170,;5"]},{"label":"Для переговорщика","kind":"cmd","items":[{"code":"rpi give ID keycardjanitor 2 80 2 10 \u003csize=30\u003e\u003cb\u003e\u003ccolor=#00B7EB\u003eКнига сказок «Колыбельная»\u003c/color\u003e\u003c/b\u003e\u003c/size\u003e\\n\u003ccolor=#A0A0A0\u003eВыглядит как книга заклинаний, но написана для детей\u003c/color\u003e\\n\u003csize=24\u003e\u003ccolor=#FAFF86\u003eSCP-239 захочет её посмотреть...\u003c/color\u003e\u003c/size\u003e","note":""}]}]}]},{"name":"Организационные","admin":false,"note":"","items":[{"kind":"event","name":"Операция ГОК “Темнота”","tag":"3","flag":"","note":"","segs":[{"label":"Сюжет","kind":"text","text":"В комплекс приезжает ГОК, для активаций Альфа Боеголовки, а также ликвидация всех людей которые оказывают сопротивление. **Безоружных людей им не нужно убивать.**"},{"label":"Реализация","kind":"text","text":"взять 4 игроков и объяснить им суть ивента. ГОК является нейтральной к персоналу, их задача активаций Альфа боеголовки, попутно убивая **неподчиняющийся** персонал. Они враждебны к МОГ. К ПХ в случаи если они мешают, это работает в обе стороны."},{"label":"Команды","kind":"cmd","items":[{"code":"1","note":"cr g 400 ID - Капитан ГОК"},{"code":"2","note":"cr g 401 ID - Джаггернаут ГОК"},{"code":"3","note":"cr g 403 ID - Боец ГОК"}]}]},{"kind":"event","name":"Операция ГРУ-П “Прорыв”","tag":"3","flag":"","note":"","segs":[{"label":"Сюжет","kind":"text","text":"Командование ГРУ-П приняло решение отправить элитный отряд из 7 человек в внутренний участок Зоны-02 для разведки неизвестного сооружения и выноса всего ценного оборудования и тп."},{"label":"Реализация","kind":"text","text":"Берем 5 человек и спавним в башне выдаем роли и объясняем цели: Кража всего что можно, попытка мирного развода с персоналом, а в случаи проявления агрессии в сторону ГРУ-П либо шанса провала миссии и убить можно."},{"label":"clscript","kind":"script","cmds":["clscript ID ChaosConscript;Сержант ГРУ-П;«Позывной»;150;146,KeycardChaosInsurgency,ArmorHeavy,Medkit,Radio,GrenadeHE,GrenadeHE,GunShotgun,;Nato762:200,Nato9:50,Ammo12Gauge:100,;23","clscript ID ChaosConscript;Боец Поддержки ГРУ-П;«Позывной»;150;712,KeycardChaosInsurgency,ArmorHeavy,Radio,Medkit,GrenadeHE,GrenadeHE,GunShotgun,;Nato762:200,Nato9:50,Ammo12Gauge:100,;23","clscript ID ChaosConscript;Лейтенант ГРУ-П;«Позывной»;150;146,KeycardChaosInsurgency,ArmorHeavy,Medkit,47,GrenadeHE,GunShotgun,Radio,;Nato762:200,Nato9:50,Ammo12Gauge:100,;23","clscript ID ChaosConscript;Ст. Лейтенант ГРУ-П;«Позывной»;200;145,Radio,KeycardChaosInsurgency,ArmorHeavy,Medkit,47,GrenadeHE,GunShotgun,;Nato762:200,Nato9:50, Ammo12Gauge:100,;23","clscript ID ChaosConscript;Капитан ГРУ-П;«Позывной»;250;712,Radio,KeycardChaosInsurgency,ArmorHeavy,Medkit,47,GrenadeHE,145,;Nato762:100,Nato9:50,Ammo12Gauge:100,;23"]}]}]},{"name":"С согласия игроков","admin":false,"note":"","items":[{"kind":"event","name":"Бунт расходного персонала","tag":"3","flag":"","note":"","segs":[{"label":"Сюжет","kind":"text","text":"В зоне 02, произошло восстание D-класс, неизвестно кто помог им сбежать, но важно то что у них теперь есть оружие и карты доступа для побега. Мобильно оперативная группа уже в пути а беспорядки только начинаются."},{"label":"Реализация","kind":"text","text":"Мы вырезаем все SCP кроме 2 и кидаем их в охрану, далее D-классу даём огнестрел, карты охраны, пару броников, и другое снаряжение. (Не перестарайтесь и помните D-класс может убивать НС и Охрану просто так) После этого кидаем касси, и делаем всё возможное, чтобы первыми прибыли МОГ, а не повстанцы."}]},{"kind":"event","name":"Минное поле","tag":"2","flag":"","note":"","segs":[{"label":"Сюжет","kind":"text","text":"Тёмной ночью повстанцы хаоса пробрались в комплекс и заминировали тяжёлую зону содержания. Все обитатели комплекса теперь должны смириться с минным полем под боком , а так-же с остатками сапёров ПХ и адаптироваться к новым условиям."},{"label":"Реализация","kind":"text","text":"Разместить 20-30 мин на всем периметре тяжёлой зоны содержания до начала раунда и заспавнить 3 сапёров повстанцев хаоса в оружейной тяжёлой зоне содержания; Подбирать мины могут лишь милитаризированные классы: **МОГ**, **ПХ**. (Из за рукожопства) Проводящий должен оставаться в обучении до конца раунда в “scale 0”, так как механика обезвреживания мины сделана как у C4, то при смерти минирующего все мины обезвреживаются."},{"label":"Команды","kind":"cmd","items":[{"code":"ci g 401 id","note":"Выдает мину"}]},{"label":"clscript","kind":"script","cmds":["clscript ID ChaosRepressor;\u003ccolor=#4B5320\u003eЧеловек одетый в тяжёлый костюм сапера, на плечах эмблема ПХ \u003cb\u003eСапер ошибается лишь однажды\u003c/b\u003e Повстанец Хаоса - Сапёр \u003csize=20\u003e\"ПОЗЫВНОЙ\"\u003c/size\u003e\u003c/color\u003e;;150;KeycardChaosInsurgency,ArmorHeavy,Medkit,AntiSCP207,GunAK,AntiSCP207,401,401;Nato762:160,Nato556:160,Nato9:160;4"]}]},{"kind":"event","name":"Бабушкины печеньки","tag":"3","flag":"","note":"","segs":[{"label":"Сюжет","kind":"text","text":"Пожилая старушка которая является скульптором реальности, решила изготовить печеньки, а именно 4 экземпляра SCP-173 👍, а после изготовления передала их в фонд где случилось нарушения условий содержания!"},{"label":"Реализация","kind":"text","text":"Заспавнить всех SCP за SCP-173 и уменьшить ХП; Если умрет один SCP-173, то умирают все SCP-173 (Просто перенести в наблюдатели)!"},{"label":"clscript","kind":"script","cmds":["clscript ID Scp173;Выглядит аппетитно и пахнет приятно...;Печенька:3;4000;;;63"]}]},{"kind":"event","name":"SCP-035","tag":"","flag":"Находится в разработке","note":"","segs":[{"label":"Сюжет","kind":"text","text":"В комплексе появился SCP-035. Он враждебен к людям, нейтрален к SCP и дружелюбен к SCP-049."},{"label":"Примечание","kind":"text","text":"Чтобы лечиться SCP-035 может использовать медикаменты, также он может использовать любое оружие для убийства. **Использовать его абилки запрещено**!"},{"label":"Реализация","kind":"text","text":"Выбираем игрока которому больше всего доверяете, и выдаём ему кастомную роль, и спавним в хард зону возле SCP-079."},{"label":"Команды","kind":"cmd","items":[]},{"label":"Кастомная роль","kind":"cmd","items":[{"code":"cr g 35 ID","note":""}]}]},{"kind":"event","name":"Длань Змея","tag":"","flag":"","note":"","segs":[{"label":"Сюжет","kind":"text","text":"Длань Змея, группировка которая хочет помогать аномальным объектам, по какой-то причине аномалии их не трогают, что-то тут не чисто…"},{"label":"Реализация","kind":"text","text":"Выбираем из наблюдателей 3-5 человека, переводим их в обучение и даём выбрать где они спавняться. Убираем SCP-999 и поясняем, что все объекты агрессивны ко всем, кроме людей из “Длани Змея”."}]},{"kind":"event","name":"Сезон охоты","tag":"","flag":"","note":"","segs":[{"label":"Сюжет","kind":"text","text":"В раунде будет открыт сезон охоты за выполненное задание людям будут даваться предметы кроме админских либо дизбалансных. есть 3 вариации охоты: Охота на предметы. Охота на человека. Охота на определенный класс людей. Охота длиться ровно 1 минуту."},{"label":"Реализация","kind":"text","text":"Людям кидаются HBC на 1 минуту по типу: “Охота на НС|Награда карта МОГ”. Люди должны кинуть репорт о выполненным задании, вы должны удостовериться о правдивости его слов."}]}]},{"name":"С прав Ивентолога","admin":false,"note":"","items":[{"kind":"event","name":"Сделка с самим дьяволом…","tag":"2","flag":"","note":"","segs":[{"label":"Сюжет","kind":"text","text":"В зоне 02 обычный рабочий день прерывается неожиданным событием: Нарушаются Условия Содержания, и объекты Класс-Д, а также SCP покидают свои камеры. В это же время в офисной зоне появляется странные декорации которых не была, в одном из тупиков красной комнаты - этот момент представляет собой спавн SCP-738. Если кто-то разумный садиться на за стул, то через несколько секунд, SCP-738 появляется и ему можно предложить сделку. В случае несогласия \"клиента\" или “дьявола” с предложенными условиями, то имеют право назвать свою цену. Если условия сделки не удовлетворяют SCP-738, он просто уходит."},{"label":"Реализация","kind":"text","text":"На сервере должен быть ивентолог и наче декорацию не как не заспавнить; SCP-738 появиться на золотом стуле; Договор подписывается через договор (РП); SCP запрещено участвовать; Запрещено изменять модель ниже 0.70; Ивентолог должен Заспавнить Декор 738 (комната должна быть большой, чтоб декор не мешал проходу, Гейт Б и А не походят) - красные комнаты очень хорошо подходят; Если человек отдал душу дьявола то его нужно отправить в jail выдать clscript."},{"label":"Команды","kind":"cmd","items":[{"code":"jail ID.","note":""}]},{"label":"Команды","kind":"cmd","items":[{"code":"mp tg","note":""},{"code":"mp gg","note":""},{"code":"mp","note":""},{"code":"cr Декор_738","note":"Выделить декор -"},{"code":"mp rot set 0 0 0","note":"команда для поворота примитива (изменять среднее число) - поворачивать пока не будет красиво стоять в любой из красных комнат или Используя гравиган, повернуть декор так, как вам необходимо."}]},{"label":"clscript","kind":"script","cmds":["clscript ID Tutorial;Вы видите перед собой человека в красной форме, и понимаете, что он тоже продал душу дьяволу;Грешник - SCP-738-1;1000;Coin,Radio,;;63","clscript ID Tutorial;Вы видите перед собой человека в черной форме и рядом с ним вам комфортно;Дьявол - SCP-738;1000;2000,;;63"]}]}]},{"name":"Кастомный МОГ","admin":false,"note":"","items":[{"kind":"event","name":"Группа Быстрого Реагирования “Кайман”","tag":"3","flag":"","note":"","segs":[{"label":"Сюжет","kind":"text","text":"Группа быстрого реагирования (ГБР) прибывает в комплекс в течении 3 минут после начала раунда Условия проведения: **ВАМ НУЖНО УСПЕТЬ ДО ПЕРВОЙ МОГ БЫСТРЕЕ**. Можно заспавнить только один раз."},{"label":"Реализация","kind":"text","text":"взять 5 игроков и объяснить им суть ивента; Приезжает ГБР “Кайман” для разведки ситуаций в комплексе; ГБР ничего не знает;У ГБР задача разведать комплекс, а не спасти людей или убить людей"},{"label":"Команды","kind":"cmd","items":[{"code":"clscript ID NTFSpecialist;Специалист ГБР \"Кайман\";;150;GunCrossVec,KeycardMTFOperative,KeycardContainmentEngineer,ArmorCombat,Radio,Medkit,3455,Adrenaline,;Nato556:100,Nato762:100,Nato9:100,Ammo12Gauge:100,Ammo44Cal:100,;5","note":""},{"code":"clscript ID NTFSpecialist;Сержант ГБР \"Кайман\";;150;GunCOM18,KeycardMTFOperative,41,ArmorCombat,Radio,Medkit,3455,Adrenaline,;Nato556:100,Nato762:100,Nato9:100,Ammo12Gauge:100,Ammo44Cal:100,;5","note":""},{"code":"clscript ID NTFCaptain;Капитан ГБР \"Кайман\";;150;KeycardMTFCaptain,Radio,Medkit,Adrenaline,ParticleDisruptor,ArmorHeavy,GunShotgun,3455,;Nato556:100,Nato762:100,Nato9:100,Ammo12Gauge:100,Ammo44Cal:100,;5","note":""}]}]},{"kind":"event","name":"Отряд МОГ’а “Омежка-5”","tag":"1","flag":"","note":"","segs":[{"label":"Сюжет","kind":"text","text":"В Зоне 02 происходит неожиданное нарушение Условий Содержания, в результате которого Класс-Д и SCP-объекты выходят из своих камер. В этой ситуации на помощь вызывается специальный отряд МОГ’а \"Омежка-5\"... Стоп, почему весь состав отряда это - дети?! Черт ладно - Задача “Омежки-5” такая же как и у обычного МОГ’а."},{"label":"Реализация","kind":"text","text":"Заспавнить 5 бойцов;"},{"label":"Команды","kind":"cmd","items":[{"code":"size ID 1 0.7 1","note":"Изменяет рост модели."}]},{"label":"clscript","kind":"script","cmds":["clscript ID NtfCaptain;Капитан МОГ\u0027а Омежки-5;;125;GunFRMG0,KeycardMTFCaptain,ArmorHeavy,Medkit,Adrenaline,Radio,;Nato556:200,;5","clscript ID NtfSergeant;Сержант МОГ\u0027а Омежки-5;;120;GunE11SR,KeycardMTFOperative,ArmorCombat,Medkit,Radio,GrenadeFlash,;Nato556:120,;5","clscript ID NtfPrivate;Рядовой МОГ\u0027а Омежки-5;;110;KeycardMTFOperative,GunCrossvec,ArmorCombat,Medkit,Radio,GrenadeFlash,;;5"]}]}]},{"name":"Сезонные Мини-ивенты","admin":false,"note":"\\[\\!\\] Данные мини-ивенты проводятся только в определенные дни. Например, новогодние проходят ближе к Новому году, а хэллоуинские — на Хэллоуин и так далее. \\[\\!\\] Проводить данные мини-ивенты в обычные дни не разрешается.","items":[{"kind":"event","name":"День новогоднего админ абьюза","tag":"","flag":"","note":"Разрешено проводить с 15.12 по 15.01","segs":[{"label":"Сюжет","kind":"text","text":"За 15 дней до наступления нового года, то есть перед праздником, к нам в зону-02 приходит Морозный Админ - посланник Деда Мороза. Он раздает новогодние подарки за стихи или же за новогодние песни. Также подарки будут вручаться еще в течение 15 дней после завершения праздника. Вы ведь хорошо себя вели в этом году?"},{"label":"Реализация","kind":"text","text":"Отправьтесь в джaил и введите команду \"clscript\", а потом телепортируйтесь в любое место комплекса. Затем подойдите к людям и предложите им рассказать стихотворение новогоднее или спеть новогоднюю песню. Как только игрок выполнит просьбу админа, вы выдаете ему тот предмет, который он запрашивает."},{"label":"clscript","kind":"script","cmds":["clscript ID Tutorial;\u003ccolor=#00B7EB\u003eВы замечаете, что от этого человека веет Холодом...\u003c/color\u003e;Морозный Админ;1000;;;5 rpi give ID Flashlight 5 5 0.5 7 \u003csize=30\u003e\u003ccolor=#66CC33\u003e[Выбранный предмет]\u003c/color\u003en\u003ccolor=#99CC33\u003e\u003cb\u003eУголь\u003c/b\u003e\u003c/color\u003en\u003csize=28\u003eВы рассказали плохой стишок деду Морозу и получили это...\u003c/size\u003e"]}]},{"kind":"event","name":"Дух комплекса","tag":"","flag":"","note":"","segs":[{"label":"Сюжет","kind":"text","text":"В зоне-02 появляется мстительный дух цель которого напугать, подставить, может даже довести до суицида любого человека или группу людей посеяв хаос и недоверие в их голове."},{"label":"Реализация","kind":"text","text":"В начале раунда проводящий становится любой ролью на то время которое пожелает, с целью напугать, подставить, или довести до суицида посеяв хаос в их голове человека или группу людей. Он может не только то что и любой человек/SCP но и в любой момент выдать себе любой эффект, предмет, ник, ноуклип, годмод, невидимость или роль , также он может блокировать разблокировать ,открывать и закрывать любую дверь или лифт, выключать и включать свет (блокировка дверей и лифтов и выключение света не более чем на 1-2 мин после начала отсчёта БГ блокировка макс 15 сек), а также ненадолго мутить игроков при надобности. ОДНАКО ДУХ не может самостоятельно вредить людям никаким способом однако может например привести его к SCP или поставить его союзников против него."},{"label":"Команды","kind":"cmd","items":[{"text":"Чтобы выключить/включить свет, заблокировать разблокировать открыть и закрыть двери и лифты изменить свою роль, выдать эффект предмет и т.д можно найти тут - [RA:FLX](https://docs.google.com/document/d/1XCMjdqirDO25y-9ULL7Ed-IRu9SdM2AUu-4v6dqagLU/edit#heading=h.5jcl8ktdv29r)"},{"code":"setname ID (ник)","note":"команда для смены ника человека"},{"code":"pfx fade 120 3333 ID","note":"команда чтоб зделать себя полу прозрачним"}]}]}],"note_list":["Данные мини-ивенты проводятся только в определенные дни. Например, новогодние проходят ближе к Новому году, а хэллоуинские — на Хэллоуин и так далее.","Проводить данные мини-ивенты в обычные дни не разрешается."]}]},"cassie":{"rules":["Использовать C.A.S.S.I.E. могут сотрудники с правами модератора. Отдельные оповещения доступны только администрации.","Перед отправкой проверьте примечания к оповещению и убедитесь, что оно подходит к текущей ситуации.","Используйте оповещения из этого справочника. Собственный вариант заранее согласуйте с заместителем по ивентологии или главой сервера.","Не используйте C.A.S.S.I.E. без необходимости: каждое оповещение должно соответствовать событиям раунда.","Сотрудники класса D не относятся к персоналу Фонда. Не включайте их в оповещения, адресованные только персоналу Фонда."],"groups":[{"name":"SCP-объекты","admin":false,"note":"","items":[{"kind":"cassie","name":"Обнаружен SCP-173","flag":"","note":"Когда 173 вышел из Камеры","cmd":"cassie sub Attention All Personnel Zone 0 2 . Scp 1 7 3 Breach Condition csub Внимание всему персоналу \u003ccolor=#A0A0A0\u003eЗоны-02\u003c/color\u003e.\u003csplit\u003e \u003ccolor=#8B0000\u003eSCP-173\u003c/color\u003e нарушил свои условия содержания."},{"kind":"cassie","name":"Обнаружен SCP-966","flag":"","note":"Когда 966 вышел из Камеры","cmd":"cassie sub Attention All Personnel Zone 0 2 . Scp 9 6 6 Breach Conditiont csub Внимание всему персоналу \u003ccolor=#A0A0A0\u003eЗоны-02\u003c/color\u003e.\u003csplit\u003e \u003ccolor=#8B0000\u003eSCP-966\u003c/color\u003e нарушил свои условия содержания."},{"kind":"cassie","name":"Обнаружен SCP-939","flag":"","note":"","cmd":"cassie sub $STUTTER_0.000_0.13_0 Attention All Personnel Zone 0 2 $sleep_01 Camera $sleep_00 Scp 9 3 9 Was Corrupted ScpSubject Breach My Condition Containment csub Внимание всему персоналу \u003ccolor=#A0A0A0\u003eЗоны 02\u003c/color\u003e \u003csplit\u003e Криокамера \u003ccolor=#FF033E\u003eSCP-939\u003c/color\u003e была повреждена - scp-объект нарушил свои условия содержания."},{"kind":"cassie","name":"Обнаружен SCP-096","flag":"","note":"Когда 096 вышел из Камеры.","cmd":"cassie sub . . Attention All Personnel Zone 0 2 $sleep_01 Systems $sleep_00 To Camera Containment Scp 0 9 6 Not Detected ScpSubject $sleep_01 Scp $sleep_00 0 9 6 Breach My Condition Containment . System Camera Chamber Off csub \u003csplit\u003eВнимание всему персоналу \u003ccolor=#A0A0A0\u003eЗоны-02\u003c/color\u003e. \u003csplit\u003e Сенсоры в камере содержания SCP-096 не зафиксировали scp-объект.\u003csplit\u003e \u003ccolor=#8B0000\u003eSCP-096\u003c/color\u003e нарушил свои условия содержания. \u003ccolor=#005EBC\u003eСистема камер видеонаблюдения\u003c/color\u003e отключена."},{"kind":"cassie","name":"Обнаружен SCP-106","flag":"","note":"","cmd":"cassie sub Attention All Personnel Zone 0 2 $sleep_01 Detected $sleep_00 Break Solid Surface Zone $sleep_01 Scp $sleep_00 1 0 6 Breach My Condition Containment . Activation 3 Level Alarm csub Внимание всему персоналу Зоны-02.\u003csplit\u003e Обнаружено разъедание твёрдых поверхностей зоны. \u003csplit\u003e\u003ccolor=#FF033E\u003eSCP-106\u003c/color\u003e нарушил свои условия содержания - Активация 3 уровня тревоги!"},{"kind":"cassie","name":"Обнаружен SCP-3114","flag":"","note":"","cmd":"cassie sub Attention All Personnel Zone 0 2 $sleep_02 Detected $sleep_00 Body People To Saw Body . Scp 3 1 1 4 Breach My Condition Containment csub Внимание всему персоналу Зоны-02. \u003csplit\u003e Обнаружены останки людей в виде скелетов. \u003ccolor=#8B0000\u003eSCP-3114\u003c/color\u003e нарушил свои условия содержания."},{"kind":"cassie","name":"Обнаружен SCP-079","flag":"","note":"- SCP-079 закрывает двери, и помогает SCP.","cmd":"cassie sub Warning Attention . . In Site Security Detected Scp 0 7 9 . . All Authorized Systems Hack System Security Lost . . Require Manual Prosecution Immediately Overcharge 3 Generator csub \u003ccolor=#FF0000\u003eАВАРИЙНОЕ ОПОВЕЩЕНИЕ\u003c/color\u003e! \u003csplit\u003eВ сети безопасности обнаружен \u003ccolor=#FF0000\u003eSCP-079\u003c/color\u003e. \u003csplit\u003eВсе автоматизированные системы взломаны - система безопасности потеряна. \u003csplit\u003eТребуется ручное вмешательство - \u003ccolor=#0000FF\u003eнемедленно перезапустите 3 генератора\u003c/color\u003e."},{"kind":"cassie","name":"Система Безопасности Комплекса","flag":"","note":"Когда угодно если 079 за людей.","cmd":"cassie sub $STUTTER_0.100_0.13_0 CassieSystem Was Activated $sleep_01 Activation $sleep_00 Full Diagnostic Systems Scanning $sleep_01 Scanning Scanning Scanning $sleep_00 Termination Attention All Personnel Detected Global Breach Condition Containment ScpSubjects . Activated System I I Security Facility csub Центральная Автономная Сервисная Система Для Внутренних Чрезвычайных Ситуаций - была активирована. \u003csplit\u003e Активация полной диагностики системы - Сканирование... \u003csplit\u003e Сканирование.... \u003csplit\u003e Сканирование..... \u003csplit\u003eСканирование завершено. \u003csplit\u003eВнимание всему персоналу, обнаружено массовое нарушение условий содержания SCP-объектов - \u003ccolor=#00ff00\u003eАктивирована ИИ система безопасности комплекса\u003c/color\u003e."},{"kind":"cassie","name":"Обнаружен SCP-049","flag":"","note":"","cmd":"cassie sub Attention All Personnel Zone 0 2 . . Scp $sleep_00 0 4 9 Leave My Camera Containment . . If $sleep_00 Scp 0 4 9 Main All Condition Protocol About Service Security And MtfUnit Move At Executed Primary Task Operation . Evacuation $sleep_00 ScpSubjects Authorized Field Termination All Primary Task csub Внимание всему персоналу Зоны-02. \u003csplit\u003e\u003csplit\u003e\u003ccolor=#ff0000\u003eSCP-049\u003c/color\u003e покинул свою камеру содержания. \u003csplit\u003e\u003csplit\u003e\u003csplit\u003e\u003ccolor=#ff9900\u003eЕсли scp-объект соблюдает все условия контракта\u003c/color\u003e, то \u003ccolor=#A0A0A0\u003eСлужбе безопасности\u003c/color\u003e и \u003ccolor=#122FAA\u003eМобильная оперативная группа\u003c/color\u003e - перенаправлены на выполнение основных задач миссии. \u003ccolor=#008000\u003eЭвакуация SCP-объекта разрешена \u003ci\u003eпосле завершения всех основных задач\u003c/i\u003e\u003c/color\u003e."},{"kind":"cassie","name":"SCP-049 - Нейтральный","flag":"","note":"- Когда SCP-049 не убивает всех подряд и содействует фонду.","cmd":"cassie Attention all personnel in Zone 0 2 . . scp 0 4 9 Execute full protocol go . . Security Guards and MTFunits . . redirect to primary mission objectives . . scp 0 4 9 extraction authorized upon completion of all assigned operations . .g5 .g1 csub \u003csplit\u003eВнимание всему персоналу \u003ccolor=#A0A0A0\u003eучастку-02\u003c/color\u003e. \u003csplit\u003e \u003ccolor=#FF0000\u003eSCP-049\u003c/color\u003e соблюдает все условия контракта. \u003csplit\u003e\u003csplit\u003e\u003ccolor=#A0A0A0\u003eСлужбе безопасности\u003c/color\u003e и \u003ccolor=#122FAA\u003eМобильная оперативная группа\u003c/color\u003e - перенаправлены на выполнение основных задач миссии. \u003csplit\u003e\u003csplit\u003e\u003ccolor=#008000\u003eЭвакуация SCP-049 разрешена \u003ci\u003eпосле завершения всех основных задач\u003c/i\u003e\u003c/color\u003e."},{"kind":"cassie","name":"SCP-049 - Агрессивный","flag":"","note":"- Убил двух и более сотрудников фонда без причины.","cmd":"cassie sub $STUTTER_0.000_0.13_0 Attention All Personnel Zone 0 2 $sleep_01 Scp $sleep_00 0 4 9 Breach Protocol With Foundation ScpSubject Now Class Like Negative $sleep_01 . Service $sleep_00 Security And Mobile Operative Group Self Order Immediately Terminate Scp 0 4 9 csub Внимание всему персоналу \u003ccolor=#A0A0A0\u003eЗоны-02\u003c/color\u003e. \u003csplit\u003e\u003csplit\u003e \u003ccolor=#FF0000\u003eSCP-049\u003c/color\u003e нарушил контракт с фондом - scp-объект теперь классифицируется как \u003ccolor=#FF0000\u003eвраждебный\u003c/color\u003e. \u003csplit\u003e\u003csplit\u003e\u003ccolor=#A0A0A0\u003eСлужба безопасности\u003c/color\u003e и \u003ccolor=#122FAA\u003eМобильная оперативная группа\u003c/color\u003e - \u003ccolor=#cc0000\u003e\u003cb\u003eвам приказано немедленно ликвидировать SCP-049.\u003c/b\u003e\u003c/color\u003e"},{"kind":"cassie","name":"SCP-049 - Эвакуирован","flag":"","note":"- Когда SCP-049 был успешно эвакуирован","cmd":"cassie Attention all personnel in Zone 0 2 . . scp 0 4 9 Object class euclid has been successfully evacuated. .g5 .g1 csub Внимание всему персоналу \u003ccolor=#A0A0A0\u003eучастку-02\u003c/color\u003e. \u003csplit\u003e\u003csplit\u003e \u003ccolor=#FF0000\u003eSCP-049 \u003ccolor=#FFDC33\u003e[Класс объекта: Евклид]\u003c/color\u003e\u003c/color\u003e Был успешно эвакуирован."}]},{"name":"Для МОГ","admin":false,"items":[{"kind":"cassie","name":"Обнаружен предатель","flag":"","note":"- Кто-то из сотрудников, не подчиняется приказам, ведет себя неординарно. (*Ps ники человека можно найти в лога, пользуйтесь этим*)","cmd":"cassie sub Attention All Military Personnel $sleep_01 Was $sleep_00 Expunged Order At Arrest Insurgent Foundation Using Code N I K Bottom Insurgent Strictly Advise Cooperate With MtfUnit Epsilon 11 To Condition Denied Will Accepted Decision About Termination csub Внимание всему милитаризированному персоналу! \u003csplit\u003e Был вынесен приказ на \u003ccolor=#FFB841\u003eарест\u003c/color\u003e предателя фонда, использующего позывной \u003ccolor=#8B0000\u003eНИК\u003c/color\u003e. Предателю настоятельно рекомендуется сотрудничать с Мобильной Оперативной Группой Эпсилон 11. В случае отказа -- будет принято решение о ликвидации."},{"kind":"cassie","name":"Устранить предателя","flag":"","note":"- Кто-то из сотрудников, содействует врагу либо, оказывает особо серьезное сопротивление.","cmd":"cassie sub Attention All Military Personnel $sleep_01 Was $sleep_00 Expunged Order At Termination Insurgent Foundation Using Code N I K csub Внимание всему милитаризированному персоналу! \u003csplit\u003e Был вынесен приказ на \u003ccolor=#8B0000\u003eликвидацию\u003c/color\u003e предателя фонда, использующего позывной \u003ccolor=#8B0000\u003eНИК\u003c/color\u003e. **Команды:** capp [id] ChaosConscript - Заменяет модель предателя."},{"kind":"cassie","name":"Предатель мертв/устранен/эвакуирован","flag":"","note":"- Убили предателя.","cmd":"cassie $STUTTER_0.000_0.13_0 Attention All Military Personnel $sleep_01 Attention $sleep_00 Self What Insurgent Foundation With Code N I K Bottom Was Terminated Evacuate Strictly Require Return Towards Current Task And Proceed Work csub Внимание всему милитаризированному персоналу! \u003csplit\u003eСообщаем вам, что предатель фонда с позывным \u003ccolor=#8B0000\u003eНИК\u003c/color\u003e был ликвидирован/эвакуирован. Настоятельно просим вернуться к текущим задачам и продолжать работу."},{"kind":"cassie","name":"НС нету в Зоне-02","flag":"","note":"","cmd":"cassie sub Announcement Status Zone 0 2 $sleep_01 Detected $sleep_00 What Personnel science Not Remaining In Zone csub Обновление статуса Зоны 02. \u003csplit\u003eПодтверждено, что персонала научных сотрудников не осталось в Зоне."},{"kind":"cassie","name":"Класс-Д на Ликвидацию - Классика","flag":"","note":"- Если Д класс вооружен и оказывает сопротивление, или если были убиты сотрудника фонда.","cmd":"cassie sub Attention All Personnel Zone 0 2 $sleep_01 MtfUnit $sleep_00 Epsilon 11 And Service Security Engaged To Protocol With Are Personnel ClassD $sleep_01 Activated $sleep_00 Protocol Class $sleep_01 Thing $sleep_00 Essential Personnel Should Immediately Evacuate Service Security And MtfUnit Epsilon 11 Has Full Destruction At Operation Lethal Force $sleep_01 Main $sleep_00 Community Except Emergency Message About Front Threat csub Внимание всему персоналу \u003ccolor=#A0A0A0\u003eзоны-02\u003c/color\u003e. \u003csplit\u003e\u003ccolor=#122FAA\u003e Мобильная оперативная группа - Эпсилон 11\u003c/color\u003e и \u003ccolor=#A0A0A0\u003eСлужба безопасности\u003c/color\u003e вступили в контакт с вооруженными сотрудниками \u003ccolor=#ffa500\u003eКласса-D\u003c/color\u003e. \u003csplit\u003eАктивирован протокол «\u003ccolor=#ffa500\u003eКлассика\u003c/color\u003e». \u003csplit\u003eВесь несущественный персонал должен немедленно эвакуироваться. \u003ccolor=#A0A0A0\u003eСлужба безопасности\u003c/color\u003e и \u003ccolor=#122FAA\u003eМобильная оперативная группа - Эпсилон 11\u003c/color\u003e имеют полное разрешение на применение летальной силы. \u003csplit\u003eСохраняйте радиомолчание, кроме экстренных сообщений о передвижении угроз."},{"kind":"cassie","name":"Определенный Класс-Д Враждебен","flag":"Криво работает","note":"- Если определенный Д класс вооружен и оказывает сопротивление","cmd":"cassie sl pitch_0.2 .g4. .g4. .g4. jam_040_3 pitch_1 attention all personnel zone 2 . pitch_0.9 Mobile Task Force Epsilon 11 and security guard active contact with dangerous armed pitch_0.8 class d agent pitch_0.9 . last known armed weapon wear body armor . authorized personnel foundation full permission use lethal force against agent . keep radio silent except emergency message movement threat new threat class d csub \u003csplit\u003e\u003csplit\u003e\u003csplit\u003e\u003csplit\u003e Внимание всему персоналу \u003ccolor=#A0A0A0\u003e участку-02\u003c/color\u003e.\u003csplit\u003e\u003csplit\u003e \u003ccolor=#00B7EB\u003e Мобильная оперативная группа - Эпсилон 11\u003c/color\u003e и \u003ccolor=#A0A0A0\u003eСлужба безопасности \u003c/color\u003eвступили в контакт с \u003ccolor=#C50000\u003eкрайне опасным\u003c/color\u003e, вооруженным сотрудником \u003ccolor=#EE7600\u003eкласса D\u003c/color\u003e, сотрудничевшим с \u003ccolor=#228B22\u003eнеавторизованным персоналом\u003c/color\u003e и называющим себя \u003ccolor=#C50000\u003eНИК\u003c/color\u003e .\u003csplit\u003e В последний раз был вооружён \u003ccolor=#FF6448\u003eОРУЖИЕ\u003c/color\u003e, носил \u003ccolor=#FF6448\u003eУРОВЕНЬ БРОНИЖЕЛЕТА\u003c/color\u003e бронижелет, имеет \u003ccolor=#FF6448\u003eПЕРЕЧЕНЬ КАРМАННЫХ SCP ОБЪЕКТОВ, ДРУГИИ ОТЛИЧИТЕЛЬНЫЕ ЧЕРТЫ(ОПЦИОНАЛЬНО).\u003c/color\u003e\u003csplit\u003e Весь вооружённый персонал фонда имеет полное разрешение на применение \u003ccolor=#C50000\u003eлетальной силы\u003c/color\u003e по отношению к данному \u003ccolor=#EE7600\u003eсубъекту\u003c/color\u003e .\u003csplit\u003e\u003csplit\u003eСохраняйте радиомолчание, кроме экстренных сообщений о передвижении \u003ccolor=#C50000\u003eугрозы\u003c/color\u003e и о появлении новых \u003ccolor=#C50000\u003eугроз \u003c/color\u003eсо стороны \u003ccolor=#EE7600\u003eкласса D\u003c/color\u003e."},{"kind":"cassie","name":"Класса-Д нету в Зоне-02","flag":"","note":"- Дешки сдохли нахуй","cmd":"cassie sub Announcement Status Zone 0 2 $sleep_01 Detected $sleep_00 What Personnel ClassD Not Remaining In Zone csub Обновление статуса Зоны 02. \u003csplit\u003eПодтверждено, что персонала Класса-Д не осталось в Зоне."},{"kind":"cassie","name":"Осада зоны 02","flag":"","note":"Кидать в начале раунда спустя 30-60 секунд при условии что тикетов ПХ больше","cmd":"cassie sl $pitch_0.2 .g4. .g4. .g4. $pitch_1 Attention all personnel Zone 0 2 . . . Seismic activity detected in 1 k m of your area caused by Military units . . . . . . . . . All personnel must take shelter in safe zones until conflict ends . MTFunits Epsilon 11 Going In Site 0 2 . . . Service Security Ready Towards Destroyed Threat $pitch_0.2 .g2 .g3 csub \u003csplit\u003e\u003csplit\u003e\u003csplit\u003e\u003csplit\u003e\u003csplit\u003e\u003csplit\u003eВнимание всему персоналу \u003ccolor=#A0A0A0\u003eЗоны-02\u003c/color\u003e. \u003csplit\u003e\u003csplit\u003eЗафиксирована \u003ccolor=yellow\u003eсейсмическая\u003c/color\u003e активность в пределах 1 километра от нашего местоположения, вызванная \u003ccolor=green\u003eнесанкционированными юнитами\u003c/color\u003e. \u003csplit\u003eВсему \u003ccolor=#A0A0A0\u003eперсоналу\u003c/color\u003e рекомендуется укрыться в \u003ccolor=green\u003eбезопасных местах\u003c/color\u003e до завершения конфликта. \u003ccolor=#122FAA\u003eМобильная оперативная группа - Эпсилон 11\u003c/color\u003e направляется в \u003ccolor=#A0A0A0\u003eучасток-02\u003c/color\u003e. \u003ccolor=#A0A0A0\u003eСлужбе безопасности\u003c/color\u003e приготовиться к \u003ccolor=red\u003eуничтожению\u003c/color\u003e угрозы."},{"kind":"cassie","name":"Обнаружены ПХ","flag":"","note":"- Когда ПХ уже зашли в комплекс и пересекли порог гейта А/B.","cmd":"cassie sub Attention All Military Personnel $sleep_01 In $sleep_00 Zone 0 2 Activated Code White $sleep_01 At $sleep_00 Site Facility Detected Negative Insurgent csub Внимание всему милитаризированному персоналу! \u003csplit\u003e В Зоне 02 Активирован код - \u003ccolor=#FFFAFA\u003eБелый\u003c/color\u003e. \u003csplit\u003e На территории комплекса обнаружена враждебная группировка."},{"kind":"cassie","name":"ПХ ликвидированы","flag":"","note":"- Пх вмерли","cmd":"cassie sub Code White Disables $sleep_01 ChaosInsurgency $sleep_00 Was Destroyed $sleep_01 Please $sleep_00 Return Towards Your Standard Task csub Код \u003ccolor=#F5FFFA\u003eБелый\u003c/color\u003e отменён. \u003csplit\u003e \u003ccolor=#008000\u003eПовстанцы хаоса\u003c/color\u003e был уничтожены. \u003csplit\u003e Пожалуйста вернитесь к вашим стандартным задачам."}]},{"name":"Администрации","admin":true,"note":"","items":[{"kind":"cassie","name":"Открытие дверей - 330","flag":"","note":"Когда Человек или SCP застряли без возможности выйти - Использовать когда прошло более 1 минуты.","cmd":"cassie sub Was Detected Warning With System Door Camera Containment Scp 3 3 0 $sleep_03 Warning $sleep_00 Open Through $sleep_02 3 2 1 $sleep_01 Open $sleep_00 Doors Go Successfully csub \u003ccolor=red\u003eБыла зафиксирована аварийная ситуация\u003c/color\u003e с системой управления дверью \u003ccolor=#A0A0A0\u003eкамеры содержания SCP-330\u003c/color\u003e. \u003csplit\u003eАварийное открытие произойдет через 3... 2... 1... \u003csplit\u003e\u003csplit\u003e\u003ccolor=green\u003eОткрытие дверей прошло успешно!\u003c/color\u003e"}]},{"name":"Мини-Ивенты","admin":true,"note":"","items":[{"kind":"cassie","name":"Маленькая 939","flag":"","note":"","cmd":"cassie sub Attention Personnel Zone 0 2 . . Camera Small units Scp 9 3 9 8 9 1 Was Corrupted . . ScpSubject Breach My Condition Containment Termination . . Scp 9 3 9 8 9 1 Or Shooting Without Unnecessary By ScpSubject About Will Class Breach And Breach To Were Warning csub Внимание персоналу Зоны-02. \u003csplit\u003e Криокамера маленькой особи \u003ccolor=#ff0000\u003eSCP-939-89-1\u003c/color\u003e была повреждена. SCP-объект нарушил свои условия содержания. \u003csplit\u003e Ликвидация \u003ccolor=#ff0000\u003eSCP-939-89-1\u003c/color\u003e или стрельба без необходимости по scp-объекту будет считаться нарушением и дезертирством – Вы были предупреждены!"},{"kind":"cassie","name":"SCP 939-89-1 - Эвакуирован","flag":"","note":"- Если эвакуировали","cmd":"cassie sub Scp 9 3 9 8 9 1 Was Successfully Evacuate csub \u003ccolor=#FF0000\u003eSCP-939-89-1\u003c/color\u003e - был успешно эвакуирован."},{"kind":"cassie","name":"Приезд ГОК","flag":"","note":"Вариант 1","cmd":"Cassie sl Bell_start $pitch_0.90 sub Attention to All Remaining Survivors G O C Designated Dark Has Entered to inside sector . Remind do not to reach the exits are advised to stay in an evacuation shelter or any other safe area until the group has secured the facility . They will start escorting personnel out when the escaped SCPs have been recontained and armory personnel has been terminated bell_end csub \u003cb\u003eВнимание всем оставшимся выжившим \u003ccolor=#2EF2E5\u003eГлобальная Оккультная Коалиция\u003c/color\u003e под кодовым названием \u003ccolor=#263534\u003e«Темнота»\u003c/color\u003e входит в \u003ccolor=#8A2B2B\u003eвнутренний сектор\u003c/color\u003e. \u003csplit\u003e\u003csplit\u003e \u003cb\u003e \u003ccolor=#00677E\u003eНАПОМИНАНИЕ:\u003c/color\u003e Не пытайтесь достичь выходов оставайтесь в \u003ccolor=#00CC66\u003eэвакуационных убежищах\u003c/color\u003e или в любом другом \u003ccolor=#00CC66\u003eбезопасном месте\u003c/color\u003e пока группа не зачистит комплекс. Они начнут выводить персонал наружу когда условия содержания всех \u003ccolor=#AF0505\u003eSCP-Объектов\u003c/color\u003e будут восстановлены и \u003ccolor=#AF0505\u003eвооруженный персонал\u003c/color\u003e будет \u003ccolor=#C61212\u003eликвидирован\u003c/color\u003e. \u003c/b\u003e"},{"kind":"cassie","name":"Задачи ГОК выполнены","flag":"","note":"Вариант 1. Если БГ взорвана, то ГОК обязан покинуть комплекс","cmd":"cassie sub Personnel Team . G O C . Year Operation Dark Executed To Necessary Immediate Leave Site Zone 0 2 csub \u003ccolor=#ffc0cb\u003eТоварищи члены ГОК\u003c/color\u003e, Операция \u003ccolor=#263534\u003e«Темнота»\u003c/color\u003e выполнена, вы должны незамедлительно покинуть территорию Зоны-02."},{"kind":"cassie","name":"Шпион Повстанцев Хаоса","flag":"Криво работает","note":"Если засекли ШПХ","cmd":"*cassie sl pitch_1 Attention to all Security guard and MTFUnit Epsilon 11 . Unauthorized Personnel has been spotted in Heavy Containment zone\\Entrance zone\\Light Containment zone . Attention Unauthorized Personnel . surrender immediately . Security guard and MTFUnit Epsilon 11 .g3 .g4 or you will be jam_016_3 terminated csub Внимание всем \u003ccolor=#909090\u003eохранникам \u003c/color\u003eи подразделениям \u003ccolor=#122FAA\u003e MTF Epsilon 11 \u003c/color\u003e . \u003ccolor=#287233\u003eНеавторизованный персонал \u003c/color\u003eбыл замечен в \u003ccolor=#762434\u003eТяжелой зоне содержания\\ \u003ccolor=#E97451\u003eОфисной зоне\\ \u003ccolor=#FFA812\u003eЛегкой зоне содержания\u003c/color\u003e. Внимание \u003ccolor=#287233\u003e Неавторизованному персоналу \u003c/color\u003e немедленно сдавайтесь \u003ccolor=#909090\u003eСлужбе Безопасности\u003c/color\u003e и \u003ccolor=#122FAA\u003eМобильной Оперативной Группе Epsilon-11\u003c/color\u003e иначе будете ликвидированы! \u003c/b\u003e*"},{"kind":"cassie","name":"Операция ГРУ-П “Прорыв”","flag":"","note":"- Входит в комплекс","cmd":"Cassie sl sub $pitch_0.3 .g5 . .g2 . .g1 $pitch_1 $pitch_0.87 On outside zone there was spotted armory unit and some tanks units . .pitch_0.3 .g1 . .g5 . .g4 $pitch_1 .g3 $pitch_0.87 . IDENTIFICATION as unknown . O 4 command has send MTFUnit . Attention to all personnel go to the green zone . pitch_0.3 .g4 . jam_043_3 .g4 . .g4 pitch_1 jam_012_3 .g5 . jam_058_2 . jam_043_3 pitch_0.98 pitch_1 . csub \u003csplit\u003e\u003csplit\u003e\u003csplit\u003e \u003csize=20\u003e \u003ccolor=#BA2121\u003eТревога:\u003c/color\u003e на \u003ccolor=#507055\u003eвнешнем периметре\u003c/color\u003e были обнаружены вооружённые личности и несколько танковых единиц. Идентифицированы как «Неизвестные». \u003ccolor=#873535\u003eКомандование О4\u003c/color\u003e уже выслало \u003ccolor=#1D237C\u003eМобильную Оперативную Группу\u003c/color\u003e. Всему персоналу приказано проследовать в \u003ccolor=#00CC66\u003e«зеленую зону»\u003c/color\u003e."},{"kind":"cassie","name":"Сбежал вместе с карманными SCP","flag":"","note":"Спецназовец ушёл с комплекса","cmd":"cassie sl sub $pitch_0.87 Attention to all security personnel in the inside CONTAINMENT sector . unknow armory unit left the CONTAINMENT sector . Military MTFUnit Nu 7 - Hour Down send out for capture and for terminated unknown unit csub \u003csize=20\u003e \u003ccolor=#BA2121\u003eТРЕВОГА:\u003c/color\u003e Внимание всем \u003ccolor=#727272\u003eагентам службы безопасности\u003c/color\u003e во \u003ccolor=#8A2B2B\u003eвнутреннем секторе содержания\u003c/color\u003e. Неизвестный вооруженный юнит покинул \u003ccolor=#8A2B2B\u003eвнутренний сектор содержания\u003c/color\u003e . \u003ccolor=#1D237C\u003eМилитаризированная Мобильная Оперативная Группа Ню-7 «Удар молота»\u003c/color\u003e была отправлена на поимку и для \u003ccolor=#C61212\u003eликвидации\u003c/color\u003e неизвестного юнита."},{"kind":"cassie","name":"Ликвидирован","flag":"","note":"Спецназовец убит","cmd":"cassie sl sub $pitch_0.87 Attention to all security personnel in the inside CONTAINMENT sector . unknow armory unit SUCCESSFULly terminated csub \u003csize=20\u003e \u003ccolor=#BA2121\u003eЦЕНТР:\u003c/color\u003e Внимание всем \u003ccolor=#727272\u003eагентам службы безопасности\u003c/color\u003e во \u003ccolor=#8A2B2B\u003eвнутреннем секторе содержания\u003c/color\u003e. Неизвестный вооруженный юнит успешно \u003ccolor=#C61212\u003eликвидирован\u003c/color\u003e."},{"kind":"cassie","name":"Непроглядная тьма","flag":"","note":"","cmd":"cassie sub $STUTTER_0.000_0.13_0 Attention Primary Generator Overcharge $sleep_01 Elevators $sleep_00 And Doors Power About Backup System $sleep_02 Light $sleep_00 Will Off Until Then Not Overcharge All 3 Generator $sleep_01 Initiated $sleep_00 Tactical Mobile Squad Tminus 2 Minutes csub Внимание - основной генератор перегружен! \u003csplit\u003e Лифты и двери запитаны от резервных систем. \u003csplit\u003e Освещение будет выключено до тех пор, пока не перезагрузят все 3 генератора. \u003csplit\u003e Вызван специальный Мобильный Отряд - ожидается через 2 минуты."},{"kind":"cassie","name":"3 генератора перезагружено","flag":"","note":"","cmd":"cassie sub $STUTTER_0.000_0.13_0 AllGeneratorsEngaged $sleep_01 Overcharge $sleep_00 Primary Generator Start Through $sleep_01 3 2 1 $sleep_02 Primary $sleep_00 Generator Overcharge Light Recontainment csub Все генераторы были успешно активированы. \u003csplit\u003e Перегрузка основного генератора начнется через 3... 2... 1... \u003csplit\u003e\u003csplit\u003eОсновной генератор перезагружен - свет восстановлен."},{"kind":"cassie","name":"Омежка-5","flag":"","note":"","cmd":"cassie sub Small Squad MtfUnit Epsilon 11 Indentified Like Alpha 5 Enter In Facility . AllRemaining . Personnel Service Security Contain Towards Group My And Access Information csub Маленький Отряд Мобильной Опергруппы эпсилон-11, обозначенный как \u003ccolor=#ffc0cb\u003e\u003csize=25\u003e”Омежка-5”\u003c/color\u003e\u003c/size\u003e, вошёл в Комплекс. Всему оставшемуся персоналу рекомендуется следовать стандартным протоколам эвакуации до тех пор, пока отряд Мобильной Оперативной Группы не прибудет к вашему местоположению. \u003ccolor=#919192\u003eСотрудники службы безопасности\u003c/color\u003e обратитесь к группе МОГ и предоставите информацию."},{"kind":"cassie","name":"Группа быстрого Реагирования","flag":"","note":"","cmd":"cassie sub Attention to all personnel . G B R designated devision Cayman has entered the facility . All remaining personnel are advised to proceed with standard evacuation protocols . Command to Security Guards . Please Report to the G B R to give information about facility condition csub \u003ccolor=#ffa500\u003e[ОПОВЕЩЕНИЕ ВСЕМУ ПЕРСОНАЛУ]\u003c/color\u003e\u003csplit\u003e Отряд Группы Быстрого Реагирования, обозначенный как \u003csize=25\u003e”Кайман”\u003c/size\u003e, вошёл в Комплекс. Всему оставшемуся персоналу рекомендуется действовать по стандартным протоколам эвакуации. \u003ccolor=#919192\u003eСотрудники службы безопасности\u003c/color\u003e обратитесь к группе Г.Б.Р. и предоставите информацию."},{"kind":"cassie","name":"Минное поле","flag":"","note":"","cmd":"cassie sub $pitch_0.5 .g4 $pitch_0.5 $pitch_0.97 Attention to all personnel . Security Guards and MTFunits Epsilon 11 . Activated code white .g4 In the facility detected Chaos Insurgency csub \u003ccolor=#ffa500\u003e[ОПОВЕЩЕНИЕ ВСЕМУ ПЕРСОНАЛУ]\u003c/color\u003e\u003csplit\u003e Особенно \u003ccolor=#919192\u003eсотрудникам службы безопасности\u003c/color\u003e \\ \u003ccolor=#005EBC\u003eбойцам МОГ Эпсилон-11\u003c/color\u003e. \u003csplit\u003e Активирован код \u003ccolor=#FFFAFA\u003eБелый\u003c/color\u003e. \u003csplit\u003e В комплексе зафиксированы наличие \u003ccolor=#008000\u003eПовстанцев ХАОСА\u003c/color\u003e."},{"kind":"cassie","name":"Бунт расходного персонала","flag":"","note":"","cmd":"cassie sub Attention to All Military Personnel . . . In Light containment zone detected UNAUTHORIZED kits and weapons found in Class D personnel . . . Detected many including break the order class D personnel . . . Activating termination protocol class . . . Command to All Military Personnel . Go to evacuation personnel Class C out of the Light containment zone csub \u003csplit\u003e Внимание всему \u003ccolor=#44944A\u003eмилитаризированному\u003c/color\u003e персоналу! \u003csplit\u003e В Лёгкой Зоне Содержания обнаружено незарегистрированное снаряжение и оружие у сотрудников \u003ccolor=#FFB841\u003eКласса-Д\u003c/color\u003e. \u003csplit\u003e Обнаружено множество сотрудников \u003ccolor=#FFB841\u003eКласса-Д\u003c/color\u003e нарушивших контракт. \u003csplit\u003eАктивирован протокол \"Классика\". \u003csplit\u003e ✉ Указание всему \u003ccolor=#44944A\u003eмилитаризированному\u003c/color\u003e персоналу. Эвакуировать персонал \u003ccolor=#FAFF40\u003eКласса-С\u003c/color\u003e из Лёгкой Зоны Содержания."},{"kind":"cassie","name":"Отряд сдерживания SCP-106","flag":"","note":"","cmd":"cassie sl sub $pitch_0.9 Attention . to all personnel . Mobile Task Force Designated 1 0 6 - N has entered to inside sector to execute the protocol R P - 1 0 6 - N . All remaining personnel do not to reach the exits are advised to stay in an evacuation shelter or any other safe area csub Всему всему персоналу \u003ccolor=#1D237C\u003eМобильная Оперативная Группа\u003c/color\u003e под обозначением \u003ccolor=#273251\u003e«106-N»\u003c/color\u003e, вошла в \u003ccolor=#8A2B2B\u003eвнутренний сектор\u003c/color\u003e для выполнения протокола \u003ccolor=#AF186E\u003eRP-106-N\u003c/color\u003e. Всему оставшемуся персоналу рекомендуется не пытаться достичь выходов оставайтесь в \u003ccolor=#00CC66\u003eэвакуационных убежищах\u003c/color\u003e или в любом другом \u003ccolor=#00CC66\u003eбезопасном месте\u003c/color\u003e"},{"kind":"cassie","name":"Обнаружен SCP-239","flag":"","note":"","cmd":"cassie sub Attention All Personnel Zone 0 2 . Scp 2 3 9 Breach Containment . . Scp 2 3 9 Is Calm . . Keep Distance . Attack Or Shooting Is Not Authorized . Respect ScpSubject . MtfUnit Epsilon 11 Designated NATO_K Estimated Arrival Tminus 5 Minutes csub Внимание всему персоналу \u003ccolor=#A0A0A0\u003eЗоны-02\u003c/color\u003e.\u003csplit\u003e \u003ccolor=#FF1493\u003eSCP-239 «Маленькая Ведьма»\u003c/color\u003e нарушила свои условия содержания.\u003csplit\u003e \u003ccolor=#FF1493\u003eSCP-239\u003c/color\u003e не проявляет враждебности.\u003csplit\u003e Держите дистанцию - \u003ccolor=#FF0000\u003eЗапрещено атаковать и оскорблять объект.\u003c/color\u003e\u003csplit\u003e \u003ccolor=#122FAA\u003eМОГ Эпсилон-11\u003c/color\u003e \u003ccolor=#B57EDC\u003e«Колыбельная»\u003c/color\u003e прибудет через \u003ccolor=#ffa500\u003e5 минут\u003c/color\u003e."},{"kind":"cassie","name":"SCP-239 — Эвакуирована без спецотряда","flag":"","note":"","cmd":"cassie sub Attention All Personnel Zone 0 2 . Scp 2 3 9 Has Been Successfully Evacuated . All Personnel Return To Your Standard Task csub Внимание всему персоналу \u003ccolor=#A0A0A0\u003eЗоны-02\u003c/color\u003e.\u003csplit\u003e \u003ccolor=#FF1493\u003eSCP-239 «Маленькая Ведьма»\u003c/color\u003e успешно эвакуирована.\u003csplit\u003e Всему персоналу вернуться к своим задачам."},{"kind":"cassie","name":"SCP-239 — Эвакуирована спецотрядом","flag":"","note":"","cmd":"cassie sub Attention All Personnel Zone 0 2 . Scp 2 3 9 Has Been Successfully Evacuated By MtfUnit Epsilon 11 Designated NATO_L . Primary Task Completed . MtfUnit Epsilon 11 Designated NATO_K Leave The Facility Immediately csub Внимание всему персоналу \u003ccolor=#A0A0A0\u003eЗоны-02\u003c/color\u003e.\u003csplit\u003e \u003ccolor=#FF1493\u003eSCP-239 «Маленькая Ведьма»\u003c/color\u003e успешно эвакуирована \u003ccolor=#122FAA\u003eМОГ Эпсилон-11\u003c/color\u003e под кодовым названием \u003ccolor=#B57EDC\u003e«Колыбельная»\u003c/color\u003e.\u003csplit\u003e\u003csplit\u003e \u003ccolor=#00CC66\u003eОсновная задача выполнена.\u003c/color\u003e\u003csplit\u003e \u003ccolor=#122FAA\u003eМОГ Эпсилон-11\u003c/color\u003e \u003ccolor=#B57EDC\u003e«Колыбельная»\u003c/color\u003e: \u003ccolor=#ffa500\u003eнемедленно покиньте комплекс.\u003c/color\u003e"},{"kind":"cassie","name":"SCP-239 — Эвакуирована Повстанцами Хаоса","flag":"","note":"","cmd":"cassie sub Attention All Military Personnel . Scp 2 3 9 Has Left The Facility With Chaos Insurgency . . Primary Evacuated Task Failed . MtfUnit Epsilon 11 Designated NATO_K Leave The Facility Immediately csub Внимание всему милитаризированному персоналу.\u003csplit\u003e \u003ccolor=#FF1493\u003eSCP-239\u003c/color\u003e покинула комплекс вместе с \u003ccolor=#008000\u003eПовстанцами Хаоса\u003c/color\u003e.\u003csplit\u003e\u003csplit\u003e \u003ccolor=#FF0000\u003eЗадача по эвакуации провалена.\u003c/color\u003e\u003csplit\u003e \u003ccolor=#122FAA\u003eМОГ Эпсилон-11\u003c/color\u003e \u003ccolor=#B57EDC\u003e«Колыбельная»\u003c/color\u003e: \u003ccolor=#ffa500\u003eнемедленно покиньте комплекс.\u003c/color\u003e"}]},{"name":"Коды и протоколы","admin":false,"items":[{"kind":"cassie","name":"Деактивация Теслы","flag":"","note":"- Для ивентов, или для особых целей.","cmd":"cassie sub $pitch_0.05. g2 $pitch_1. Attention. all personnel . deactivated of the protocol P S 3. g5. Tesla Gate deactivated csub \u003ccolor=#ffa500\u003e[ОПОВЕЩЕНИЕ ВСЕМУ ПЕРСОНАЛУ]\u003c/color\u003e\u003csplit\u003e Деактивирована процедура безопасности комплекса - \u003ccolor=#ea9999\u003ePS-3\u003c/color\u003e. Тесла врата деактивированы."},{"kind":"cassie","name":"Протокол “Ликвидация”","flag":"","note":"Для начала ивента","cmd":"cassie sl sub $pitch_0.87 Attention to all $STUTTER_012_5 personnel in the $pitch_0.9 .g1 . $STUTTER_012_2 $pitch_0.87 inside CONTAINMENT sector . O 4 command was decided $pitch_0.7 .g6 . $STUTTER_012_2 $pitch_0.87 to detonate Alpha and $STUTTER_012_4 Omega warheads . Estimated $STUTTER_012_6 time of detonate $pitch_0.3 .g2 . $pitch_0.87 t minus 2 minute . Evacuate $STUTTER_046_10 immediately. $pitch_0.3 .g3 . $pitch_0.1 .g3 $pitch_0.1 .g1 $pitch_0.1 .g2 $pitch_0.1 .g3 $pitch_0.2 .g2 $pitch_0.1 .g1 $pitch_0.2 .g2 $pitch_0.1 .g3 $pitch_0.1 .g3 $pitch_0.2 .g1 $pitch_0.1 .g2 $pitch_0.2 .g3 $pitch_0.1 .g3 $pitch_0.2 .g1 $pitch_0.1 .g2 $pitch_0.2 .g3 $pitch_0.1 .g3 $pitch_0.1 .g1 $pitch_0.1 .g2 $pitch_0.2 .g3 $pitch_0.1 .g3 $pitch_0.1 .g1 $pitch_0.1 .g2 $pitch_0.1 .g3 $pitch_0.2 .g2 $pitch_0.1 .g1 $pitch_0.2 .g2 $pitch_0.1 .g3 $pitch_0.1 .g3 $pitch_0.2 .g1 $pitch_0.1 .g2 $pitch_0.2 .g3 $pitch_0.1 .g3 $pitch_0.2 .g1 csub \u003csize=20\u003e \u003ccolor=#BA2121\u003eЦЕНТР:\u003c/color\u003e Внимание всему персоналу во \u003ccolor=#8A2B2B\u003eвнутреннем секторе содержания\u003c/color\u003e! \u003ccolor=#873535\u003eКомандование О4\u003c/color\u003e решило привести в действие боеголовки \u003ccolor=#C61212\u003eАльфа\u003c/color\u003e и \u003ccolor=#002BFF\u003eОмега\u003c/color\u003e. Примерное время до \u003ccolor=#C61212\u003eдетонации\u003c/color\u003e 2 минута. Эвакуируйтесь немедленно!"},{"kind":"cassie","name":"Подмога для МОГ","flag":"","note":"Если 2-3 раза подряд приехали ПХ. (кинуть тикеты на мог надо) ИЛИ можно ебануть один из отрядов кастомных МОГ","cmd":"cassie sub CassieSystem . site 0 4 Send Warning Access To About Time Arrival Help Tminus 2 Minutes csub Центральная Автономная Сервисная Система Для Внутренних Чрезвычайных Ситуаций - отправила аварийный сигнал в штаб-О4. \u003csplit\u003e Ожидаемое время прибытия - 2 минуты."}]}]}}</script>
+<script>
+(function () {
+  'use strict';
+  var SOURCE = 'https://docs.google.com/document/d/1UTcFQcL92ZI2VuZlejTA6v-7PyzHy2gygLdQ5aLbJ-M/edit';
+  var TABS = [
+    { id: 'start', name: 'Начало' },
+    { id: 'interventions', name: 'Вмешательства' },
+    { id: 'events', name: 'Мини-ивенты' },
+    { id: 'cassie', name: 'C.A.S.S.I.E.' }
+  ];
+  var EV_SHORT = {
+    'Простые в реализации': 'Простые',
+    'Мини-Ивенты с SCP-объектами/Аномалиями': 'SCP и аномалии',
+    'Сезонные Мини-ивенты': 'Сезонные'
+  };
+  var state = { tab: 'start', q: '', filter: { events: 'all', cassie: 'all' } };
+  var D = null, INDEX = [];
+  var main = document.getElementById('main');
+
+  /* ---------- helpers ---------- */
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function md(s) {
+    s = esc(s);
+    s = s.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+    s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+    return s;
+  }
+  function plain(s) { return String(s).replace(/<[^>]+>/g, '').replace(/\*+/g, ''); }
+  function short(n) { return EV_SHORT[n] || n; }
+  var I = {
+    copy: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>',
+    check: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>',
+    chev: '<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
+    alert: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17.5v.01"/></svg>'
+  };
+
+  /* ---------- code lines ---------- */
+  function codeHtml(s) { return esc(s).replace(/\b(ID|id)\b/g, '<span class="ph">$1</span>'); }
+  function codeline(s) {
+    return '<div class="codeline"><code>' + codeHtml(s) + '</code><button class="copy" type="button" data-copy aria-label="Копировать">' + I.copy + '<span class="t">Скопировано</span></button></div>';
+  }
+
+  /* ---------- C.A.S.S.I.E. subtitle preview ---------- */
+  function lift(hex) {
+    var h = hex.replace('#', '');
+    if (h.length === 3) h = h.split('').map(function (c) { return c + c; }).join('');
+    if (h.length < 6) return hex;
+    var r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
+    var lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+    if (lum < 0.42) { var k = 0.62; r = Math.round(r + (255 - r) * k); g = Math.round(g + (255 - g) * k); b = Math.round(b + (255 - b) * k); }
+    return 'rgb(' + r + ',' + g + ',' + b + ')';
+  }
+  function hud(src) {
+    var out = '', stack = [], last = 0, re = /<(\/?)(color|b|i|size|split)(?:=([^>]*))?>/gi, m;
+    function text(t) { out += esc(t); }
+    while ((m = re.exec(src))) {
+      text(src.slice(last, m.index)); last = re.lastIndex;
+      var close = m[1] === '/', tag = m[2].toLowerCase(), val = (m[3] || '').trim();
+      if (tag === 'split') { out += '<br>'; continue; }
+      if (close) {
+        for (var k = stack.length - 1; k >= 0; k--) if (stack[k] === tag) { stack.splice(k, 1); out += '</' + (tag === 'color' || tag === 'size' ? 'span' : tag) + '>'; break; }
+        continue;
+      }
+      if (tag === 'color') {
+        if (/^#[0-9a-f]{3,8}$/i.test(val)) { out += '<span style="color:' + lift(val) + '">'; stack.push('color'); }
+        else if (/^[a-z]+$/i.test(val)) { out += '<span style="color:' + val + '">'; stack.push('color'); }
+      } else if (tag === 'size') { out += '<span>'; stack.push('size'); }
+      else { out += '<' + tag + '>'; stack.push(tag); }
+    }
+    text(src.slice(last));
+    while (stack.length) { var t = stack.pop(); out += '</' + (t === 'color' || t === 'size' ? 'span' : t) + '>'; }
+    return out.replace(/(<br>\s*){3,}/g, '<br><br>').replace(/^(\s*<br>)+/, '');
+  }
+  function cassieParts(cmd) {
+    var i = cmd.indexOf(' csub ');
+    var sub = i >= 0 ? cmd.slice(i + 6) : '';
+    var voice = (i >= 0 ? cmd.slice(0, i) : cmd).replace(/^cassie\s+(sl\s+)?(sub\s+)?/i, '');
+    return { sub: sub.trim(), voice: voice.trim() };
+  }
+  function cassieBlock(cmd) {
+    var p = cassieParts(cmd);
+    return (p.sub ? '<div class="hud-lab"><span>Так увидят игроки</span></div><div class="hud">' + hud(p.sub) + '</div>' : '') +
+      '<div class="acts"><button class="btn primary" type="button" data-copy-cmd>' + I.copy + '<span>Копировать команду</span></button>' +
+      '<button class="btn" type="button" data-toggle-cmd aria-expanded="false">Показать команду</button></div>' +
+      '<div class="cmdbox" hidden>' + codeline(cmd) + '</div>';
+  }
+
+  /* ---------- renderers ---------- */
+  function seasonChip(note) {
+    var m = /с\s+(\d\d)\.(\d\d)\s+по\s+(\d\d)\.(\d\d)/.exec(note || '');
+    if (!m) return '';
+    var now = new Date(), cur = (now.getMonth() + 1) * 100 + now.getDate();
+    var a = +m[2] * 100 + +m[1], b = +m[4] * 100 + +m[3];
+    var inn = a <= b ? (cur >= a && cur <= b) : (cur >= a || cur <= b);
+    return '<span class="chip ' + (inn ? 'ok' : '') + '">' + (inn ? 'Сейчас сезон' : 'Вне сезона') + '</span>';
+  }
+  function excerpt(it) {
+    for (var i = 0; i < it.segs.length; i++) {
+      var s = it.segs[i];
+      if (s.kind === 'text' && s.text) return plain(s.text);
+    }
+    return '';
+  }
+  function segHtml(s) {
+    var lab = s.label ? '<div class="lab">' + esc(s.label) + '</div>' : '';
+    if (s.kind === 'text') {
+      var body;
+      var parts = s.text.split(/;\s+/);
+      if (/[•●]\s*/.test(s.text)) {
+        var bullets = s.text.split(/[•●]\s*/).filter(Boolean);
+        body = '<ul>' + bullets.map(function (x) { return '<li>' + md(x.replace(/;$/, '').trim()) + '</li>'; }).join('') + '</ul>';
+      }
+      else if (s.label === 'Реализация' && parts.length >= 3) body = '<ul>' + parts.map(function (x) { return '<li>' + md(x.replace(/;$/, '')) + '</li>'; }).join('') + '</ul>';
+      else body = '<p>' + md(s.text) + '</p>';
+      return '<div class="seg">' + lab + body + '</div>';
+    }
+    if (s.kind === 'script') {
+      return '<div class="seg">' + lab + s.cmds.map(codeline).join('') + (s.note ? '<p class="cmdnote">' + md(s.note) + '</p>' : '') + '</div>';
+    }
+    if (s.kind === 'cassie') {
+      return '<div class="seg">' + lab + '<div class="tile" style="padding:12px;border-radius:12px">' + cassieBlock(s.text) + '</div></div>';
+    }
+    if (s.kind === 'cmd') {
+      return '<div class="seg">' + lab + s.items.map(function (c) {
+        if (c.code) return '<div class="cl">' + codeline(c.code) + (c.note ? '<span class="cmdnote">' + md(c.note) + '</span>' : '') + '</div>';
+        return '<p class="cmdnote">' + md(c.text) + '</p>';
+      }).join('') + '</div>';
+    }
+    return '';
+  }
+  function eventSegHtml(s, index) {
+    var content = segHtml(s);
+    if (index === 0 || !s.label) return content;
+    var count = s.kind === 'script' ? s.cmds.length : (s.kind === 'cmd' ? s.items.length : 0);
+    var meta = count ? '<span class="chip mono">' + count + '</span>' : '';
+    return '<details class="seg-fold"><summary><span>' + esc(s.label) + '</span>' + meta + I.chev + '</summary>' +
+      '<div class="seg-fold-body">' + content + '</div></details>';
+  }
+  function chips(it, group) {
+    var c = '';
+    if (group) c += '<span class="chip acc">' + esc(short(group)) + '</span>';
+    if (it.flag) c += '<span class="chip warn">' + esc(it.flag) + '</span>';
+    if (it.note && /Разрешено/.test(it.note)) c += '<span class="chip">' + esc(it.note.replace(/^Разрешено проводить\s*/, 'Разрешено ')) + '</span>' + seasonChip(it.note);
+    else if (it.note) c += '<span class="chip">' + esc(it.note) + '</span>';
+    return c;
+  }
+  function cassieMatches(it) {
+    var matches = [];
+    var eventName = plain(it.name).toLowerCase();
+    var eventNumbers = eventName.match(/\d{2,4}/g) || [];
+    D.cassie.groups.forEach(function (g) {
+      g.items.forEach(function (c) {
+        var cassieName = plain(c.name).toLowerCase();
+        var cassieNumbers = cassieName.match(/\d{2,4}/g) || [];
+        var direct = eventName.indexOf(cassieName) >= 0 || cassieName.indexOf(eventName) >= 0;
+        var sameNumber = eventNumbers.some(function (n) { return cassieNumbers.indexOf(n) >= 0; });
+        if (direct || sameNumber) matches.push({ item: c, admin: g.admin, group: g.name });
+      });
+    });
+    return matches;
+  }
+  function eventCard(it, group, open) {
+    var ex = excerpt(it);
+    var matches = cassieMatches(it);
+    var cassieButton = matches.length ? '<button class="btn btn-cassie-inline" type="button" data-toggle-cassie aria-expanded="false"><span>Показать C.A.S.S.I.E.</span><span class="chip mono">' + matches.length + '</span></button>' : '';
+    var inlineCassie = matches.length ? '<div class="seg inline-cassie" hidden><div class="lab">C.A.S.S.I.E.</div><div class="grid one">' +
+      matches.map(function (m) { return cassieCard(m.item, m.admin, m.group); }).join('') + '</div></div>' : '';
+    return '<details class="card event-card"' + (open ? ' open' : '') + '><summary><div class="head"><h3>' + esc(it.name) + '</h3>' + I.chev + '</div>' +
+      '<div class="chips">' + chips(it, group) + '</div>' + (ex ? '<p class="excerpt">' + esc(ex) + '</p>' : '') + '</summary>' +
+      (cassieButton ? '<div class="card-cassie-action">' + cassieButton + '</div>' : '') +
+      '<div class="body">' + it.segs.map(eventSegHtml).join('') + inlineCassie + '</div></details>';
+  }
+  function cassieCard(it, admin, group) {
+    var c = '';
+    if (group) c += '<span class="chip acc">' + esc(group) + '</span>';
+    if (admin) c += '<span class="chip bad">Только Админ</span>';
+    if (it.flag) c += '<span class="chip warn">' + esc(it.flag) + '</span>';
+    return '<article class="tile cassie-card"><div class="head"><h3>' + esc(it.name) + '</h3></div>' +
+      (c ? '<div class="chips">' + c + '</div>' : '') +
+      (it.note ? '<p class="when"><b>Когда:</b> ' + md(it.note.replace(/^[-–]\s*/, '').replace(/^Когда\s+/i, '')) + '</p>' : '') +
+      cassieBlock(it.cmd) + '</article>';
+  }
+  function ivCard(it, group) {
+    var c = '';
+    if (group) c += '<span class="chip acc">' + esc(group) + '</span>';
+    if (it.tag) c += '<span class="chip mono">' + esc(it.tag) + '</span>';
+    return '<article class="tile iv-card"><div class="head"><h3>' + esc(it.name) + '</h3>' + '</div>' +
+      (c ? '<div class="chips">' + c + '</div>' : '') +
+      '<p>' + md(it.desc) + '</p>' +
+      (it.rules ? '<div class="seg"><div class="lab">Правила</div><p>' + md(it.rules) + '</p></div>' : '') +
+      (it.cmds.length ? '<div class="seg"><div class="lab">Команды</div>' + it.cmds.map(codeline).join('') + '</div>' : '') +
+      (it.steps.length ? '<div class="seg"><div class="lab">Дополнительно</div><ul>' + it.steps.map(function (x) { return '<li>' + md(x) + '</li>'; }).join('') + '</ul></div>' : '') +
+      '</article>';
+  }
+  function rulesBlock(title, list, open) {
+    if (!list || !list.length) return '';
+    return '<details class="rules"' + (open ? ' open' : '') + '><summary>' + I.alert.replace('<svg', '<svg style="color:var(--warn)"') + '<span>' + esc(title) + '</span><span class="chip mono">' + list.length + '</span>' + I.chev + '</summary>' +
+      '<div class="callout"><ul>' + list.map(function (x) { return '<li><i>!</i><span>' + md(x) + '</span></li>'; }).join('') + '</ul></div></details>';
+  }
+  function head(title, lede, extra) {
+    return '<div class="page-head"><h1 class="display">' + esc(title) + '</h1>' + (lede ? '<p class="lede">' + esc(lede) + '</p>' : '') + (extra || '') + '</div>';
+  }
+  function catalogHero(code, title, lede, total, label, categories) {
+    var categoryWord = categories % 10 === 1 && categories % 100 !== 11 ? 'категория' : (categories % 10 >= 2 && categories % 10 <= 4 && (categories % 100 < 12 || categories % 100 > 14) ? 'категории' : 'категорий');
+    return '<section class="catalog-hero"><div class="catalog-hero-copy"><span class="catalog-kicker"><i></i> СПРАВОЧНИК / ' + code + ' / FLX FUNRP</span>' +
+      '<h1 class="display">' + esc(title) + '</h1><p class="lede">' + esc(lede) + '</p></div>' +
+      '<div class="catalog-score" aria-label="' + total + ' ' + label + ', ' + categories + ' ' + categoryWord + '"><strong>' + total + '</strong><span>' + label + '</span><i></i><small>' + categories + ' ' + categoryWord.toUpperCase() + '</small></div></section>';
+  }
+  function filterBar(tab, groups) {
+    var total = groups.reduce(function (n, g) { return n + g.items.length; }, 0);
+    var cur = state.filter[tab];
+    var b = '<button class="fbtn" type="button" data-filter="all" aria-pressed="' + (cur === 'all') + '">Все <span class="c">' + total + '</span></button>';
+    groups.forEach(function (g, i) {
+      b += '<button class="fbtn" type="button" data-filter="' + i + '" aria-pressed="' + (cur === String(i)) + '">' + esc(short(g.name)) + ' <span class="c">' + g.items.length + '</span></button>';
+    });
+    return '<div class="toolbar catalog-filters"><div class="filter-head"><span class="filter-title">Выберите категорию</span></div>' +
+      '<div class="filter-options"><div class="filters" role="group" aria-label="Фильтр по группам">' + b + '</div></div></div>';
+  }
+  function groupSections(tab, groups, fn) {
+    var cur = state.filter[tab], out = filterBar(tab, groups);
+    groups.forEach(function (g, i) {
+      if (cur !== 'all' && cur !== String(i)) return;
+      var list = (g.note_list || []);
+      out += '<section class="catalog-section ' + (tab === 'cassie' ? 'cassie-section' : 'event-section') + '"><div class="catalog-section-head"><div class="catalog-section-title"><span class="catalog-section-index">' + String(i + 1).padStart(2, '0') + '</span><h2>' + esc(g.name) + '</h2></div><div class="catalog-section-meta"><span class="catalog-section-count">' + g.items.length + '</span>' + (g.admin ? '<span class="chip bad">Только Админ</span>' : '') + '</div></div>';
+      if (list.length) out += '<div class="notice catalog-note">' + I.alert + '<div>' + list.map(function (x) { return '<p>' + md(x) + '</p>'; }).join('') + '</div></div>';
+      out += '<div class="grid catalog-grid ' + (tab === 'cassie' ? 'cassie-grid' : 'event-grid') + '">' + g.items.map(function (it) { return fn(it, g); }).join('') + '</div></section>';
+    });
+    return out;
+  }
+
+  /* ---------- pages ---------- */
+  function pageStart() {
+    var s = D.start, t = counts();
+    var tiles = [
+      ['interventions', 'Вмешательства', 'Инструменты для управления ходом раунда', t.interventions, '01'],
+      ['events', 'Мини-ивенты', 'Сценарии, правила и команды для проведения', t.events, '02'],
+      ['cassie', 'C.A.S.S.I.E.', 'Оповещения для важных событий раунда', t.cassie, '03']
+    ].map(function (x) {
+      return '<button class="navtile start-link" type="button" data-go="' + x[0] + '">' +
+        '<span class="start-link-top"><span class="start-link-index">' + x[4] + '</span><span class="chip mono">' + x[3] + '</span></span>' +
+        '<b>' + x[1] + '</b><span class="start-link-desc">' + x[2] + '</span><span class="start-link-action">Открыть <b aria-hidden="true">↗</b></span></button>';
+    }).join('');
+    var hbc = s.hbc.map(function (x) { return x; });
+    var hbcHead = hbc[0] || '', hbcItems = hbc.slice(1).map(function (x) { return x.replace(/^>\s*\*\s*/, ''); });
+    return '<section class="start-hero"><div class="start-hero-copy">' +
+      '<div class="start-kicker"><span class="start-kicker-mark"><img class="start-kicker-logo" src="FunRP.png" alt=""></span><span>FUNRP <i>/</i> ПАНЕЛЬ АДМИНИСТРАЦИИ</span></div>' +
+      '<h1 class="display">Все для раунда<br>в одном месте</h1>' +
+      '<p>Рабочие материалы для администрации: вмешательства, сценарии и оповещения — всё под рукой.</p>' +
+      '<div class="start-meta"><span class="start-edition"><i class="start-edition-dot" aria-hidden="true"></i><span class="start-edition-label">РЕДАКЦИЯ</span><b>' + esc(D.meta.edition) + '</b></span>' +
+      '<a class="start-source-link" href="' + SOURCE + '" target="_blank" rel="noopener" aria-label="Открыть исходный документ в новой вкладке"><span>Исходный документ</span><b aria-hidden="true">↗</b></a></div>' +
+      '</div><div class="start-hero-art" aria-hidden="true"><img class="start-hero-logo" src="FunRP.png" alt=""><i>ADMIN<br>TOOLS</i><b>ZONE 02</b></div></section>' +
+      '<div class="section-title"><div><span class="section-kicker">НАВИГАЦИЯ</span><h2 class="sec">Быстрый доступ</h2></div><span class="section-count">03 РАЗДЕЛА</span></div>' +
+      '<div class="tiles start-links">' + tiles + '</div>' +
+      '<div class="section-title resource-heading"><div><span class="section-kicker">ИНСТРУМЕНТЫ</span><h2 class="sec">Генераторы</h2></div></div>' +
+      '<div class="resource-grid">' +
+      '<a class="resource-card" href="https://testprojectflx.netlify.app/clstest" target="_blank" rel="noopener"><span class="resource-icon" aria-hidden="true">CL</span><span class="resource-copy"><strong>Генератор CLScript</strong><span>Создавайте команды CLScript для игровых сценариев.</span></span><span class="resource-arrow" aria-hidden="true">↗</span></a>' +
+      '<a class="resource-card" href="https://academic-as.github.io/SCP-SL-KEYCARD-GENERATOR/" target="_blank" rel="noopener"><span class="resource-icon" aria-hidden="true">ID</span><span class="resource-copy"><strong>Генератор ключ-карт</strong><span>Настраивайте параметры и создавайте кастомные ключ-карты.</span></span><span class="resource-arrow" aria-hidden="true">↗</span></a>' +
+      '</div>' +
+      rulesBlock('Перед началом', s.notes, false) +
+      '<div class="section-title start-knowledge-title"><div><span class="section-kicker">ПАМЯТКИ</span><h2 class="sec">Полезные заметки</h2></div></div>' +
+      '<div class="info">' +
+      '<div class="tile"><h3>Младшие модераторы</h3>' + s.mods.map(function (x) { return '<p>' + md(x) + '</p>'; }).join('') + '</div>' +
+      '<div class="tile"><h3>HBC — идеи для RP</h3><p>' + md(hbcHead) + '</p><ul>' + hbcItems.map(function (x) { return '<li>' + md(x) + '</li>'; }).join('') + '</ul></div>' +
+      '<div class="tile"><h3>Оповещения C.A.S.S.I.E.</h3>' + s.cassie.map(function (x) { return '<p>' + md(x) + '</p>'; }).join('') +
+      '<div class="acts"><button class="btn" type="button" data-go="cassie">Открыть оповещения</button></div></div>' +
+      '</div>';
+  }
+  function pageInterventions() {
+    var s = D.start;
+    var total = D.iv.tech.length + D.iv.mini.length;
+    var sec = function (title, list, index) {
+      var noun = list.length === 1 ? 'приём' : (list.length % 10 >= 2 && list.length % 10 <= 4 && (list.length % 100 < 12 || list.length % 100 > 14) ? 'приёма' : 'приёмов');
+      return '<section class="iv-section"><div class="iv-section-head"><div class="iv-section-title"><span>' + index + '</span><h2>' + title + '</h2></div><span class="iv-section-count">' + list.length + ' ' + noun + '</span></div>' +
+        '<div class="grid iv-grid">' + list.map(function (x) { return ivCard(x); }).join('') + '</div></section>';
+    };
+    return catalogHero('01', 'Вмешательства', 'Инструменты для развития RP-ситуаций и управления ходом раунда. Используйте их с учётом правил сервера и текущей ситуации.', total, 'ВАРИАНТОВ', 2) +
+      '<div class="notice notice-warn">' + I.alert + '<div>' + md((s.mini[1] || '').replace(/^\*\*|\*\*$/g, '')) + '</div></div>' +
+      sec('Технические вмешательства', D.iv.tech, '01') + sec('Мини-вмешательства', D.iv.mini, '02');
+  }
+  function pageEvents() {
+    var total = D.events.groups.reduce(function (n, g) { return n + g.items.length; }, 0);
+    return catalogHero('02', 'Мини-ивенты', 'Готовые сценарии для раунда. Откройте карточку, чтобы посмотреть сюжет, порядок проведения и команды.', total, 'МИНИ-ИВЕНТОВ', D.events.groups.length) +
+      rulesBlock('Правила проведения', D.events.rules, false) + groupSections('events', D.events.groups, function (it) { return eventCard(it); });
+  }
+  function pageCassie() {
+    var total = D.cassie.groups.reduce(function (n, g) { return n + g.items.length; }, 0);
+    return catalogHero('03', 'C.A.S.S.I.E.', 'Готовые оповещения для раунда. Просмотрите текст для игроков, затем скопируйте команду в консоль Remote Admin.', total, 'ОПОВЕЩЕНИЙ', D.cassie.groups.length) +
+      '<a class="resource-card cassie-generator" href="https://academic-as.github.io/cassie-generator-flx/" target="_blank" rel="noopener"><span class="resource-icon" aria-hidden="true">CASSIE</span><span class="resource-copy"><strong>Создайте собственное оповещение</strong><span>Нужна своя команда C.A.S.S.I.E.? Подготовьте её с помощью генератора.</span></span><span class="resource-arrow" aria-hidden="true">↗</span></a>' +
+      rulesBlock('Важная информация', D.cassie.rules, false) +
+      groupSections('cassie', D.cassie.groups, function (it, g) { return cassieCard(it, g.admin, g.name); });
+  }
+  /* ---------- search ---------- */
+  function flatText(it) {
+    if (it.kind === 'cassie') return [it.name, it.note, it.flag, plain(it.cmd)].join(' ');
+    var t = [it.name, it.flag, it.note];
+    (it.segs || []).forEach(function (s) {
+      t.push(s.label, s.text, s.note, (s.cmds || []).join(' '));
+      (s.items || []).forEach(function (c) { t.push(c.code, c.note, c.text); });
+    });
+    if (it.desc !== undefined) t.push(it.desc, it.rules, (it.cmds || []).join(' '), (it.steps || []).join(' '));
+    return t.join(' ');
+  }
+  function buildIndex() {
+    INDEX = [];
+    D.iv.tech.forEach(function (it) { INDEX.push({ tab: 'interventions', group: 'Технические', it: it, type: 'iv', hay: flatText(it).toLowerCase() }); });
+    D.iv.mini.forEach(function (it) { INDEX.push({ tab: 'interventions', group: 'Мини-вмешательства', it: it, type: 'iv', hay: flatText(it).toLowerCase() }); });
+    D.events.groups.forEach(function (g) { g.items.forEach(function (it) { INDEX.push({ tab: 'events', group: g.name, it: it, type: 'event', hay: flatText(it).toLowerCase() }); }); });
+    D.cassie.groups.forEach(function (g) { g.items.forEach(function (it) { INDEX.push({ tab: 'cassie', group: g.name, admin: g.admin, it: it, type: 'cassie', hay: flatText(it).toLowerCase() }); }); });
+  }
+  function pageSearch() {
+    var terms = state.q.toLowerCase().split(/\s+/).filter(Boolean);
+    var hits = INDEX.filter(function (e) { return terms.every(function (t) { return e.hay.indexOf(t) >= 0; }); });
+    if (!hits.length) return '<div class="empty"><p><b>Ничего не найдено</b></p><p>По запросу «' + esc(state.q) + '». Попробуйте другое слово или часть команды.</p></div>';
+    var names = { interventions: 'Вмешательства', events: 'Мини-ивенты', cassie: 'C.A.S.S.I.E.' };
+    var out = '<div class="page-head"><h1 class="display">Результаты</h1><p class="lede">Найдено: ' + hits.length + ' по запросу «' + esc(state.q) + '»</p></div>';
+    Object.keys(names).forEach(function (tab) {
+      var list = hits.filter(function (h) { return h.tab === tab; });
+      if (!list.length) return;
+      out += '<div class="group-h"><h2>' + names[tab] + '</h2><span class="n">' + list.length + '</span></div><div class="grid">' +
+        list.map(function (h) {
+          if (h.type === 'event') return eventCard(h.it, h.group, hits.length <= 4);
+          if (h.type === 'cassie') return cassieCard(h.it, h.admin, h.group);
+          return ivCard(h.it, h.group);
+        }).join('') + '</div>';
+    });
+    return out;
+  }
+
+  function counts() {
+    var sum = function (gs) { return gs.reduce(function (n, g) { return n + g.items.length; }, 0); };
+    return {
+      interventions: D.iv.tech.length + D.iv.mini.length,
+      events: sum(D.events.groups),
+      cassie: sum(D.cassie.groups)
+    };
+  }
+  function renderTabs() {
+    var c = counts();
+    document.getElementById('tabs').innerHTML = TABS.map(function (t) {
+      return '<button class="tab" role="tab" type="button" data-tab="' + t.id + '" aria-selected="' + (!state.q && state.tab === t.id) + '">' + t.name + (c[t.id] ? '<span class="n">' + c[t.id] + '</span>' : '') + '</button>';
+    }).join('');
+  }
+  function render() {
+    if (!D) return;
+    renderTabs();
+    var pages = { start: pageStart, interventions: pageInterventions, events: pageEvents, cassie: pageCassie };
+    main.innerHTML = state.q.trim().length >= 2 ? pageSearch() : pages[state.tab]();
+  }
+  function go(tab, keepScroll) {
+    if (!pages_ok(tab)) tab = 'start';
+    state.tab = tab; state.q = '';
+    document.getElementById('q').value = '';
+    render();
+    if (!keepScroll) window.scrollTo(0, 0);
+  }
+  function pages_ok(t) { return TABS.some(function (x) { return x.id === t; }); }
+
+  /* ---------- events ---------- */
+  function copyText(text, btn, label) {
+    function ok() {
+      btn.classList.add('done');
+      var t = btn.querySelector('.t, span');
+      var old = t && label ? t.textContent : null;
+      if (label && t) t.textContent = 'Скопировано';
+      setTimeout(function () { btn.classList.remove('done'); if (label && t && old) t.textContent = old; }, 1500);
+    }
+    function fallback() {
+      var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); ok(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fallback); else fallback();
+  }
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest('button, a');
+    if (!el) return;
+    if (el.hasAttribute('data-toggle-cassie')) {
+      e.preventDefault(); e.stopPropagation();
+      var card = el.closest('details.card');
+      var block = card && card.querySelector('.inline-cassie');
+      if (card) card.open = true;
+      if (block) {
+        block.hidden = !block.hidden;
+        var expanded = !block.hidden;
+        el.setAttribute('aria-expanded', String(expanded));
+        el.querySelector('span').textContent = expanded ? 'Свернуть C.A.S.S.I.E.' : 'Показать C.A.S.S.I.E.';
+        if (expanded) block.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+      return;
+    }
+    if (el.hasAttribute('data-copy')) { e.preventDefault(); e.stopPropagation(); copyText(el.parentNode.querySelector('code').textContent, el, false); return; }
+    if (el.hasAttribute('data-copy-cmd')) { var code = el.closest('.tile, .seg').querySelector('.cmdbox code'); copyText(code.textContent, el, true); return; }
+    if (el.hasAttribute('data-toggle-cmd')) {
+      var box = el.closest('.tile, .seg').querySelector('.cmdbox'); box.hidden = !box.hidden;
+      el.setAttribute('aria-expanded', String(!box.hidden)); el.textContent = box.hidden ? 'Показать команду' : 'Скрыть команду'; return;
+    }
+    if (el.hasAttribute('data-tab')) { location.hash = el.getAttribute('data-tab'); return; }
+    if (el.hasAttribute('data-go')) { location.hash = el.getAttribute('data-go'); return; }
+    if (el.hasAttribute('data-filter')) { state.filter[state.tab] = el.getAttribute('data-filter'); render(); return; }
+  });
+  var qEl = document.getElementById('q');
+  qEl.addEventListener('input', function () { state.q = qEl.value; render(); });
+  document.addEventListener('keydown', function (e) {
+    var tag = (document.activeElement && document.activeElement.tagName) || '';
+    if (e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA') { e.preventDefault(); qEl.focus(); }
+    if (e.key === 'Escape' && document.activeElement === qEl) { qEl.value = ''; state.q = ''; render(); qEl.blur(); }
+  });
+  window.addEventListener('hashchange', function () { go(location.hash.replace('#', '') || 'start'); });
+
+  /* ---------- boot ---------- */
+  Promise.resolve().then(function () { return JSON.parse(document.getElementById('app-data').textContent); }).then(function (d) {
+    D = d; buildIndex();
+    document.getElementById('edition').textContent = 'Редакция ' + d.meta.edition;
+    var t = location.hash.replace('#', '');
+    state.tab = pages_ok(t) ? t : 'start';
+    render();
+  }).catch(function (err) {
+    if (window.console) console.error(err);
+    main.innerHTML = '<div class="err">Не удалось загрузить данные документа. Обновите страницу.</div>';
+  });
+})();
+</script>
