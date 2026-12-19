@@ -1319,10 +1319,15 @@ footer { margin-top: 56px; padding: 18px 2px 0; border-top: 1px solid var(--line
       return item.name === 'Мини-Ивенты с SCP-объектами/Аномалиями';
     })[0];
     if (!group) throw new Error('Не найдена категория мини-ивентов с SCP-объектами и аномалиями.');
-    if (group.items.some(function (item) { return item.name === 'Лисье Логово'; })) return;
-    group.items.push({
+    var oldItem = group.items.filter(function (item) { return item.name === 'Лисье Логово'; })[0];
+    var foxItem = oldItem || group.items.filter(function (item) { return item.name === 'Лисички-сестрички'; })[0];
+    if (!foxItem) {
+      foxItem = { kind: 'event' };
+      group.items.push(foxItem);
+    }
+    Object.assign(foxItem, {
       kind: 'event',
-      name: 'Лисье Логово',
+      name: 'Лисички-сестрички',
       tag: '',
       flag: 'Новинка',
       note: '',
@@ -1330,23 +1335,23 @@ footer { margin-top: 56px; padding: 18px 2px 0; border-top: 1px solid var(--line
         {
           label: 'Сюжет',
           kind: 'text',
-          text: 'В Зоне 02 нарушены условия содержания, но на свободу вырвались непривычные объекты. Девятихвостая лиса основала в комплексе логово и позвала сородичей: каждый SCP-объект превратился в SCP-953. Лисы не терпят друг друга, и каждая хочет заполучить собственную добычу. Фонду предстоит выстоять против их хитрости и численного превосходства.'
+          text: 'В Зоне 02 нарушены условия содержания, и на свободу вырвались две лисички-сестрички — SCP-953. Они устроили в комплексе своё логово, но сёстры поссорились: одна озлобилась и охотится на всех, а другая ещё не решила, на чьей она стороне. Фонду предстоит понять, кому из них можно доверять, а кого нужно остановить.'
         },
         {
           label: 'Реализация',
           kind: 'text',
-          text: 'Заспавнить всех SCP за SCP-953 и снизить здоровье каждого с 2500 до 1000; объяснить игрокам за SCP сюжет и правила мини-ивента; остальные роли играют в обычном режиме.'
+          text: '• Заспавнить двух SCP за SCP-953 (максимум 2 лисы). Остальных SCP, если они есть, перевести в наблюдатели. • Снизить здоровье каждой лисы с 2500 до 1500. • Объяснить игрокам за лис сюжет и правила мини-ивента. • Заранее определить, какая из лис агрессивная, а какая может выбирать. • Остальные роли играют в обычном режиме.'
         },
         {
           label: 'Правила',
           kind: 'text',
-          text: '• Кооперация между лисами запрещена: нельзя координироваться, ходить вместе и помогать друг другу. • Лисы агрессивны ко всем; их задача — убить всех.'
+          text: '• Лис не больше двух. • Кооперация между лисами запрещена: сёстры в ссоре, нельзя координироваться, ходить вместе и помогать друг другу. • Первая лиса всегда агрессивна ко всем; её задача — убить всех. • Вторая лиса сама выбирает, как играть: быть нейтральной (не нападает первой, защищается только если атаковали её) или стать враждебной и охотиться на всех. • Нейтральной может быть только одна лиса. • При маскировке обязательно должна стоять галочка «Использовать свой ник нейм».'
         },
         {
           label: 'Команды',
           kind: 'cmd',
           items: [
-            { text: 'Выдать каждой лисе 1000 HP: откройте Administration, в поле Health status введите «1000» и нажмите Set Max.' }
+            { text: 'Выдать каждой лисе 1500 HP: откройте Administration, в поле Health status введите «1500» и нажмите Set Max.' }
           ]
         }
       ]
@@ -1373,13 +1378,18 @@ footer { margin-top: 56px; padding: 18px 2px 0; border-top: 1px solid var(--line
   function addFoxLairCassie(data) {
     var group = data.cassie.groups.filter(function (item) { return item.name === 'Мини-Ивенты'; })[0];
     if (!group) throw new Error('Не найдена категория C.A.S.S.I.E. «Мини-Ивенты».');
-    if (group.items.some(function (item) { return item.name === 'Лисье Логово'; })) return;
-    group.items.push({
+    var oldItem = group.items.filter(function (item) { return item.name === 'Лисье Логово'; })[0];
+    var foxItem = oldItem || group.items.filter(function (item) { return item.name === 'Лисички-сестрички'; })[0];
+    if (!foxItem) {
+      foxItem = { kind: 'cassie' };
+      group.items.push(foxItem);
+    }
+    Object.assign(foxItem, {
       kind: 'cassie',
-      name: 'Лисье Логово',
+      name: 'Лисички-сестрички',
       flag: '',
-      note: 'В комплексе обнаружено множество агрессивных особей SCP-953.',
-      cmd: 'cassie sub Attention All Personnel Zone 0 2 . Unknown Anomaly Detected . Many Scp 9 5 3 Detected In The Facility . They Attack All Personnel . Lethal Force Is Authorized csub Внимание всему персоналу <color=#A0A0A0>Зоны-02</color>.<split> Обнаружена <color=#B57EDC>неизвестная аномалия</color>: в комплексе замечено множество особей <color=#8B0000>SCP-953</color>.<split> Они атакуют персонал. Разрешено применение <color=#FF0000>летальной силы</color>.'
+      note: 'В комплексе находятся две особи SCP-953.',
+      cmd: 'cassie sub Attention All Personnel Zone 0 2 . Unknown Anomaly Detected . 2 Scp 9 5 3 Detected In The Facility . 1 Attack Foundation Personnel . Terminate It Immediately . The Other Behavior Unknown . Stay Alert csub Внимание всему персоналу <color=#A0A0A0>Зоны-02</color>.<split> Обнаружена <color=#B57EDC>неизвестная аномалия</color>. В комплексе находятся <color=#8B0000>две особи SCP-953</color>.<split> Одна из них атакует персонал Фонда - <color=#FF0000>немедленно ликвидируйте её</color>.<split> Поведение второй неизвестно. <color=#ffa500>Сохраняйте бдительность.</color>'
     });
   }
   function replaceCassieNotifications(data) {
@@ -1758,11 +1768,11 @@ footer { margin-top: 56px; padding: 18px 2px 0; border-top: 1px solid var(--line
     D.cassie.groups.forEach(function (g) { g.items.forEach(function (c) { if (!c.id) c.id = itemId(c); }); });
     D.events.groups.forEach(function (g) {
       g.items.forEach(function (it) {
-        if (it.name === 'Лисье Логово') it.cassie = ['lisye-logovo'];
+        if (it.name === 'Лисички-сестрички') it.cassie = ['lisichki-sestrichki'];
       });
     });
-    var foxCassie = D.cassie.groups.reduce(function (all, g) { return all.concat(g.items); }, []).filter(function (c) { return c.name === 'Лисье Логово'; })[0];
-    if (foxCassie) foxCassie.id = 'lisye-logovo';
+    var foxCassie = D.cassie.groups.reduce(function (all, g) { return all.concat(g.items); }, []).filter(function (c) { return c.name === 'Лисички-сестрички'; })[0];
+    if (foxCassie) foxCassie.id = 'lisichki-sestrichki';
     buildIndex();
     document.getElementById('edition').textContent = 'Редакция ' + d.meta.edition;
     applyRoute();
